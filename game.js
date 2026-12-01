@@ -55,15 +55,15 @@ function slots(){return [1,2,3].map(n=>({n,s:store.get(slotKey(n))}))}
 function loadSlot(n){const s=store.get(slotKey(n));if(!s||s.v!==2)return false;S=s;store.set('ic-last',n);return true}
 
 /* ---------- escena ---------- */
-const IMG={};const SC=3.8;
+const IMG={};const SC=2.8;
 // escritorio por oficina: ancho dibujado, punto de apoyo (fracción) y dónde se sienta el personaje
-const DESK=[{img:'desk0',chair:'chair0',dw:250,ax:.5,ay:.74,cx:.42,cy:.34},{img:'desk1',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.68,cy:.36},{img:'desk2',chair:'chair1',dw:240,ax:.5,ay:.72,cx:.72,cy:.36},{img:'desk3',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.7,cy:.4}];
+const DESK=[{img:'desk0',chair:'chair0',dw:250,ax:.5,ay:.74,cx:.42,cy:.34},{img:'desk1',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.68,cy:.36},{img:'desk2',chair:'chair1',dw:240,ax:.5,ay:.72,cx:.72,cy:.36},{img:'desk3',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.8,cy:.42}];
 function deskPos(i){const o=OFFICES[S.office],[ni,nj]=o.g,ii=i%ni-(ni-1)/2,jj=Math.floor(i/ni)-(nj-1)/2;return [o.c[0]+(ii-jj)*o.s,o.c[1]+(ii+jj)*o.s/2]}
 function station(x,px,py,st,f,D){const dk=IMG[D.img],ch=IMG[D.chair];if(!dk||!dk.complete||!dk.naturalWidth)return;
  const dw=D.dw,dh=dw*dk.naturalHeight/dk.naturalWidth,dx=px-dw*D.ax,dy=py-dh*D.ay;
  const cx=dx+dw*D.cx,cy=dy+dh*D.cy;// cy = altura de las manos del personaje
  const sw=SPR.W*SC,shh=SPR.H*SC,sx=Math.round(cx-sw/2),sy=Math.round(cy-34*SC+(f===1?SC:0));
- if(ch&&ch.complete&&ch.naturalWidth){const cw=118,chh=cw*ch.naturalHeight/ch.naturalWidth;x.drawImage(ch,cx-cw/2,(st?sy+3*SC:cy-chh*.62),cw,chh)}
+ if(ch&&ch.complete&&ch.naturalWidth){const cw=92,chh=cw*ch.naturalHeight/ch.naturalWidth;x.drawImage(ch,cx-cw/2,(st?sy+3*SC:cy-chh*.62),cw,chh)}
  if(st){x.imageSmoothingEnabled=false;x.drawImage(SPR.frames(st.look)[f],sx,sy,sw,shh);x.imageSmoothingEnabled=true}
  x.drawImage(dk,dx,dy,dw,dh);return sy}
 function drawScene(){const cv=$('#cv');if(!cv||screen!=='game'||!S)return;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;
@@ -72,7 +72,7 @@ function drawScene(){const cv=$('#cv');if(!cv||screen!=='game'||!S)return;const 
  const items=Array.from({length:o.cap},(_,i)=>({i,p:deskPos(i)})).sort((a,b)=>a.p[1]-b.p[1]||a.p[0]-b.p[0]);
  for(const it of items){const st=S.staff[it.i];let f=0;if(st){if(work)f=(frameT+it.i)%2;else if((frameT+it.i*7)%23===0)f=2}
   station(x,it.p[0],it.p[1],st,f,D)}}
-function bubble(i,t,c,delay){setTimeout(()=>{const b=$('#bubs');if(!b||!S.staff[i]||i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const e=document.createElement('span');e.className='bub '+c;e.textContent=t;e.style.left=(px/14)+'%';e.style.top=((py-260)/10.5)+'%';b.appendChild(e);setTimeout(()=>e.remove(),1350)},delay??i*140)}
+function bubble(i,t,c,delay){setTimeout(()=>{const b=$('#bubs');if(!b||!S.staff[i]||i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const e=document.createElement('span');e.className='bub '+c;e.textContent=t;e.style.left=(px/14)+'%';e.style.top=((py-215)/10.5)+'%';b.appendChild(e);setTimeout(()=>e.remove(),1350)},delay??i*140)}
 
 /* ---------- simulación ---------- */
 function phaseOf(P){const f=P.wk/P.len;return f<.3?0:f<.8?1:2}
