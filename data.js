@@ -20,10 +20,10 @@ const PLATS=[
 const SIZES=[{n:'Pequeño',len:10,cost:2000,t:45,m:1,min:1,off:0,bug:1},{n:'Mediano',len:18,cost:15000,t:170,m:2.2,min:3,off:0,bug:1},{n:'Grande',len:28,cost:90000,t:520,m:4,min:5,off:1,bug:2},{n:'AAA',len:40,cost:500000,t:1400,m:7,min:8,off:2,bug:3}];
 // oficinas: imagen, centro de la cuadrícula iso y escritorios (a,b) en unidades de (120px,60px)
 const OFFICES=[
- {n:'Garage',cap:4,rent:0,cost:0,c:[640,705],g:[2,2],s:200},
- {n:'Oficina',cap:6,rent:4000,cost:200000,c:[675,712],g:[3,2],s:200},
- {n:'Estudio',cap:9,rent:15000,cost:1500000,c:[770,700],g:[3,3],s:190},
- {n:'Corporativo',cap:12,rent:60000,cost:12000000,c:[707,680],g:[4,3],s:178}];
+ {n:'Garage',cap:4,rent:0,cost:0,c:[710,700],g:[2,2],s:236,k:1},
+ {n:'Oficina',cap:6,rent:4000,cost:200000,c:[620,730],g:[3,2],s:200,k:0.95},
+ {n:'Estudio',cap:9,rent:15000,cost:1500000,c:[710,690],g:[3,3],s:172,k:0.86},
+ {n:'Corporativo',cap:12,rent:60000,cost:12000000,c:[630,680],g:[4,3],s:152,k:0.76}];
 const UPS=[{id:'m2d',n:'Motor 2D Pro',d:'+15% Gráficos',c:25},{id:'aud',n:'Kit de audio',d:'+20% Sonido',c:30},{id:'qa',n:'QA interno',d:'40% menos bugs',c:40},{id:'agil',n:'Metodologías ágiles',d:'+10% a todo',c:60},{id:'junta',n:'Sala creativa',d:'+20% Creatividad',c:70},{id:'mkt',n:'Departamento de marketing',d:'Publicidad 40% más efectiva',c:80},{id:'m3d',n:'Motor 3D',d:'+30% Gráficos (desde el año 6)',c:90,yr:6},{id:'fun',n:'Laboratorio de juego',d:'+20% Diversión',c:120,yr:8},{id:'online',n:'Servidores online',d:'+15% ventas (desde el año 12)',c:150,yr:12}];
 const PH=[{n:'Diseño',w:{div:['dis',1],cre:['dis',2],gra:['art',.3],son:['aud',.3]}},{n:'Producción',w:{div:['prog',1.2],cre:['dis',.4],gra:['art',1.2],son:['aud',.8]}},{n:'Pulido',w:{div:['prog',.8],cre:['dis',.2],gra:['art',.5],son:['aud',.5]}}];
 const CB={'Deportes|Fútbol':3,'Lucha|Lucha libre':3,'Terror|Zombis':3,'RPG|Fantasía':3,'Simulación|Cocina':3,'Acción|Ninjas':3,'Estrategia|Medieval':3,'Aventura|Piratas':3,'Puzzle|Detectives':3,'Aventura|Mitología mexicana':3,'Ritmo|Música':3,'Simulación|Mascotas':3,'Estrategia|Espacio':3,'Simulación|Escuela':3,'Lucha|Robots':3,'Acción|Superhéroes':3,'Acción|Samuráis':3,'RPG|Cyberpunk':3,'Aventura|Vaqueros':2,'Carreras|Ciudad':2,'Plataformas|Dinosaurios':2,'Acción|Espacio':2,'Terror|Escuela':2,'Puzzle|Cocina':2,'Ritmo|Zombis':2,'Deportes|Zombis':0,'Deportes|Romance':0,'Estrategia|Romance':0,'Carreras|Cocina':0,'Terror|Mascotas':0,'Ritmo|Samuráis':0};
@@ -114,3 +114,25 @@ Object.assign(CB,{'Musical narrativo|Kéltis':3,'Musical narrativo|Música':3,'M
 COVERS[KEL_T]=22;GENRE_COL[KEL_G]='#ffd23f';
 ACH.push({id:'keltis',n:'El easter egg',d:'Contrata a Kéltis.',f:S=>S.staff.some(p=>p.kel)});
 TIPS.push({id:'tk',f:S=>S.staff.some(p=>p.kel),t:'¡Kéltis está en tu equipo! Mientras se quede, puedes hacer juegos del género <b>Musical narrativo</b> y con el tema <b>Kéltis</b>. Juntos son una combinación excelente.'});
+// ---- v4: marketing, post-lanzamiento, decoración, final del juego ----
+const MKT=[{id:'ads',n:'Anuncios',d:'+12 a 20% de hype. Se puede repetir.',k:1,h:[12,20],rep:1},
+ {id:'trailer',n:'Tráiler',d:'+22 a 28% de hype. Desde la fase de Producción.',k:1.6,h:[22,28],ph:1},
+ {id:'infl',n:'Influencers',d:'+12 a 18% de hype y fans nuevos.',k:1.2,h:[12,18],fans:1},
+ {id:'demo',n:'Demo gratis',d:'+8 a 12% de hype. Si el juego va bien la crítica lo nota; si va mal, también.',k:.8,h:[8,12],ph:1},
+ {id:'event',n:'Evento de lanzamiento',d:'+30 a 40% de hype y arranque de ventas más fuerte. Solo en el último mes.',k:2.5,h:[30,40],late:1}];
+const DECOR=[{id:'plant',n:'Planta monstera',c:3000,d:'+3% Creatividad'},
+ {id:'coffee',n:'Barra de café',c:8000,d:'El equipo recupera energía 25% más rápido'},
+ {id:'sofa',n:'Sillón',c:15000,d:'El equipo se cansa 20% menos'},
+ {id:'arcade',n:'Arcade',c:30000,d:'+5% Diversión'},
+ {id:'vend',n:'Máquina de snacks',c:20000,d:'+3% velocidad de trabajo'},
+ {id:'troph',n:'Vitrina de trofeos',c:60000,d:'+5% fans en cada juego'}];
+// dónde va cada decoración en cada oficina: [x, y base, ancho]
+const DECOR_POS=[[[84,592,120],[1200,640,140],[289,756,135],[1125,770,105],[996,443,110],[389,471,115]],[[78,643,114],[1253,559,133],[272,798,128],[1136,792,100],[973,475,104],[358,493,109]],[[75,592,103],[1288,498,120],[315,775,116],[1129,764,90],[1000,438,95],[384,455,99]],[[75,588,102],[1270,480,119],[254,742,115],[1131,761,89],[986,398,94],[387,423,98]]];
+const ESPORT_G=['Lucha','Deportes','Estrategia','Carreras','Acción'];
+ACH.push({id:'patch',n:'Parcheado',d:'Lanza un parche para uno de tus juegos.',f:S=>S.games.some(g=>g.patched)},
+ {id:'dlc',n:'Más contenido',d:'Lanza una expansión.',f:S=>S.games.some(g=>g.dlc)},
+ {id:'rem',n:'Clásico renovado',d:'Lanza un remaster.',f:S=>S.games.some(g=>g.rem)},
+ {id:'ipo',n:'Campana de apertura',d:'Sal a la bolsa.',f:S=>!!S.ipo},
+ {id:'buy',n:'Adquisición',d:'Compra un estudio rival.',f:S=>S.rivals.some(r=>r.owned)},
+ {id:'esport',n:'Espectáculo',d:'Crea una liga de esports.',f:S=>(S.leagues||[]).length>0},
+ {id:'decor',n:'Decorador',d:'Compra toda la decoración.',f:S=>DECOR.every(d=>(S.decor||{})[d.id])});
