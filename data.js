@@ -21,9 +21,9 @@ const SIZES=[{n:'Pequeño',len:10,cost:2000,t:45,m:1,min:1,off:0,bug:1},{n:'Medi
 // oficinas: imagen, centro de la cuadrícula iso y escritorios (a,b) en unidades de (120px,60px)
 const OFFICES=[
  {n:'Garage',cap:4,rent:0,cost:0,c:[640,705],g:[2,2],s:200},
- {n:'Oficina',cap:8,rent:4000,cost:200000,c:[672,712],g:[4,2],s:165},
- {n:'Estudio',cap:12,rent:15000,cost:1500000,c:[765,680],g:[4,3],s:158},
- {n:'Corporativo',cap:16,rent:60000,cost:12000000,c:[707,665],g:[4,4],s:148}];
+ {n:'Oficina',cap:6,rent:4000,cost:200000,c:[675,712],g:[3,2],s:200},
+ {n:'Estudio',cap:9,rent:15000,cost:1500000,c:[770,700],g:[3,3],s:190},
+ {n:'Corporativo',cap:12,rent:60000,cost:12000000,c:[707,680],g:[4,3],s:178}];
 const UPS=[{id:'m2d',n:'Motor 2D Pro',d:'+15% Gráficos',c:25},{id:'aud',n:'Kit de audio',d:'+20% Sonido',c:30},{id:'qa',n:'QA interno',d:'40% menos bugs',c:40},{id:'agil',n:'Metodologías ágiles',d:'+10% a todo',c:60},{id:'junta',n:'Sala creativa',d:'+20% Creatividad',c:70},{id:'mkt',n:'Departamento de marketing',d:'Publicidad 40% más efectiva',c:80},{id:'m3d',n:'Motor 3D',d:'+30% Gráficos (desde el año 6)',c:90,yr:6},{id:'fun',n:'Laboratorio de juego',d:'+20% Diversión',c:120,yr:8},{id:'online',n:'Servidores online',d:'+15% ventas (desde el año 12)',c:150,yr:12}];
 const PH=[{n:'Diseño',w:{div:['dis',1],cre:['dis',2],gra:['art',.3],son:['aud',.3]}},{n:'Producción',w:{div:['prog',1.2],cre:['dis',.4],gra:['art',1.2],son:['aud',.8]}},{n:'Pulido',w:{div:['prog',.8],cre:['dis',.2],gra:['art',.5],son:['aud',.5]}}];
 const CB={'Deportes|Fútbol':3,'Lucha|Lucha libre':3,'Terror|Zombis':3,'RPG|Fantasía':3,'Simulación|Cocina':3,'Acción|Ninjas':3,'Estrategia|Medieval':3,'Aventura|Piratas':3,'Puzzle|Detectives':3,'Aventura|Mitología mexicana':3,'Ritmo|Música':3,'Simulación|Mascotas':3,'Estrategia|Espacio':3,'Simulación|Escuela':3,'Lucha|Robots':3,'Acción|Superhéroes':3,'Acción|Samuráis':3,'RPG|Cyberpunk':3,'Aventura|Vaqueros':2,'Carreras|Ciudad':2,'Plataformas|Dinosaurios':2,'Acción|Espacio':2,'Terror|Escuela':2,'Puzzle|Cocina':2,'Ritmo|Zombis':2,'Deportes|Zombis':0,'Deportes|Romance':0,'Estrategia|Romance':0,'Carreras|Cocina':0,'Terror|Mascotas':0,'Ritmo|Samuráis':0};
