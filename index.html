@@ -2,365 +2,70 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1e7a6e">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1130">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Garage Studio</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Insert Coin">
+<title>Insert Coin</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: juguetón, retro, de consola portátil de los 90s
-   IDEA: una consola de bolsillo roja; la pantalla es tu estudio
-   PICTURE: la oficina pixelada con tu equipo tecleando y números que saltan
-   COLOUR and TYPE: fondo verde azulado, carcasa roja, pantalla papel, acento amarillo; Silkscreen + Pixelify Sans
-   LAYOUT: una columna: HUD, escena, estado del proyecto, botones de consola */
-:root{color-scheme:light;--bg:#1e7a6e;--shell:#e0483e;--shell2:#a92f28;--lcd:#f7f3e8;--ink:#1b1b1f;--mut:#6b6458;--acc:#ffd23f;--line:#ddd2bf;--div:#e09a00;--cre:#d8478c;--gra:#1a95ba;--son:#2f9a4f;--bug:#d63a2f}
-:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Pixelify Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg) radial-gradient(circle at 1px 1px,#ffffff22 1px,transparent 1.5px) 0 0/14px 14px;min-height:100vh;padding:max(10px,env(safe-area-inset-top)) 10px 24px}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.shell{max-width:520px;margin:0 auto;background:var(--shell);border-radius:22px 22px 44px 22px;padding:12px 12px 18px;box-shadow:inset -6px -8px 0 var(--shell2),0 10px 0 #0003}
-.brand{display:flex;justify-content:space-between;align-items:center;padding:2px 6px 10px;color:#fff}
-.brand b{font:700 15px "Silkscreen",monospace;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spd{display:flex;gap:6px}
-.spd button{min-width:44px;height:36px;border-radius:10px;background:var(--shell2);color:#fff;font:700 14px "Silkscreen",monospace}
-.spd button.on{background:var(--acc);color:var(--ink)}
-.screen{background:#1b1b1f;border-radius:12px;padding:8px}
-.lcd{background:var(--lcd);border-radius:6px;overflow:hidden}
-.hud{display:grid;grid-template-columns:1.2fr 1fr .8fr .8fr;gap:4px;padding:8px;font-size:15px;border-bottom:3px solid var(--ink)}
-.hud div{display:flex;flex-direction:column;line-height:1.1}
-.hud small{font-size:13px;color:var(--mut)}
-.hud span{font-weight:700;white-space:nowrap}
-.neg{color:var(--bug)}
-.scene{position:relative;height:clamp(210px,44vh,330px);overflow:hidden;border-bottom:3px solid var(--ink)}
-.scene>*{position:absolute}
-.floor{left:0;right:0;bottom:0;height:40%}
-.desks{left:50%;bottom:3%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6%;align-items:end}
-.desk{position:relative}
-.desk svg{display:block;width:100%;height:auto}
-.desk.empty{opacity:.45}
-.arms{animation:none}
-.work .arms{animation:type .28s steps(1) infinite}
-.desk:nth-child(2n) .arms{animation-delay:-.14s}
-@keyframes type{50%{transform:translateY(1px)}}
-.nm{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:13px;background:#1b1b1fcc;color:#fff;padding:0 5px;border-radius:4px;white-space:nowrap;pointer-events:none}
-.bub{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font:700 13px "Pixelify Sans";padding:1px 6px;border-radius:6px;color:#fff;white-space:nowrap;z-index:3;animation:up 1.25s ease-out forwards;pointer-events:none;border:2px solid var(--ink)}
-.bub.div{background:var(--div)}.bub.cre{background:var(--cre)}.bub.gra{background:var(--gra)}.bub.son{background:var(--son)}.bub.bug{background:var(--bug)}.bub.cash{background:var(--acc);color:var(--ink)}
-@keyframes up{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}
-@media (prefers-reduced-motion:reduce){.work .arms{animation:none}.bub{animation-duration:2s}}
-.tick{padding:6px 10px;font-size:14px;color:var(--mut);border-bottom:2px dashed var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:31px}
-.stat{padding:10px 12px 12px}
-.pname{font:700 19px "Silkscreen",monospace;line-height:1.1;overflow-wrap:anywhere}
-.meta{color:var(--mut);font-size:15px;margin:2px 0 8px}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:15px}
-.bar{height:12px;background:#e7dfcf;border:2px solid var(--ink);border-radius:4px;margin:4px 0 10px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
-.pts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
-.pts div{border:2px solid var(--ink);border-radius:6px;padding:3px 0;line-height:1.05;background:#fff}
-.pts b{display:block;font-size:17px}
-.pts small{font-size:13px}
-.k-div{color:var(--div)}.k-cre{color:var(--cre)}.k-gra{color:var(--gra)}.k-son{color:var(--son)}.k-bug{color:var(--bug)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;box-shadow:0 3px 0 #0006}
-.btn.y{background:var(--acc);color:var(--ink)}
-.btn.g{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:active:not(:disabled){transform:translateY(2px);box-shadow:none}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.acts .btn{flex:1 1 auto}
-.sell{margin-top:10px;border-top:2px dashed var(--line);padding-top:8px;font-size:15px}
-.sell div{display:flex;justify-content:space-between;gap:8px}
-.sell div span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
-.pad button{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;font-size:13px;font-weight:600}
-.pad button i{width:46px;height:46px;border-radius:50%;background:var(--ink);box-shadow:inset -3px -4px 0 #000,0 3px 0 var(--shell2);display:grid;place-items:center;font:700 15px "Silkscreen";font-style:normal;color:var(--acc)}
-.pad button:active i{transform:translateY(2px)}
-.dot{position:relative}
-.dot::after{content:"";position:absolute;top:0;right:4px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
-/* hojas */
-.ov{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0 8px}
-.ov.on{display:flex}
-.sheet{background:var(--lcd);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;border:3px solid var(--ink);border-bottom:0;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
-.sh{position:sticky;top:0;background:var(--lcd);display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;border-bottom:2px solid var(--ink);margin-bottom:10px;z-index:2}
-.sh h2{margin:0;font:700 18px "Silkscreen",monospace}
-.x{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink);font-weight:700;font-size:18px}
-h3{font:700 15px "Silkscreen",monospace;margin:16px 0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:40px;padding:4px 11px;border:2px solid var(--ink);border-radius:20px;background:#fff;font-size:15px}
-.chip.on{background:var(--ink);color:#fff}
-.chip:disabled{opacity:.35;border-style:dashed}
-.chip small{color:inherit;opacity:.75}
-input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
-.flex{display:flex;gap:8px;align-items:center}
-.note{font-size:14px;color:var(--mut);margin:6px 0}
-.card{border:2px solid var(--ink);border-radius:10px;background:#fff;padding:10px;margin-bottom:8px}
-.card .top{display:flex;gap:10px;align-items:center}
-.card .av{width:52px;flex:none}
-.card .av svg{width:100%;display:block}
-.card .who{flex:1}
-.card .who b{display:block;font-size:17px}
-.sts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px;font-size:13px;text-align:center}
-.sts div{background:#f1ebdd;border-radius:6px;padding:2px 0}
-.sts b{display:block;font-size:16px}
-.mini{min-height:36px;padding:3px 10px;border-radius:8px;border:2px solid var(--ink);background:#fff;font-size:14px;font-weight:600}
-.mini.d{color:var(--bug);border-color:var(--bug)}
-.sum{background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;margin:14px 0 8px;font-size:15px}
-.sum .row{font-size:15px}
-.crit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
-.crit div{border:2px solid var(--ink);border-radius:8px;padding:8px 2px;text-align:center;background:#fff;opacity:0;transform:scale(.6);transition:.25s}
-.crit div.on{opacity:1;transform:none}
-.crit b{display:block;font:700 30px "Silkscreen";line-height:1}
-.crit small{font-size:13px;display:block;line-height:1.1}
-.big{font:700 clamp(34px,10vw,48px) "Silkscreen";text-align:center;line-height:1;margin:4px 0}
-.ctr{text-align:center}
-.gl{border-bottom:2px dashed var(--line);padding:8px 0}
-.gl .row b{overflow-wrap:anywhere}
-.tr{display:inline-block;background:var(--acc);border:2px solid var(--ink);border-radius:6px;font-size:13px;padding:0 5px;margin-left:4px;font-weight:700}
-.lv{font-weight:700}.lv0{color:var(--bug)}.lv1{color:var(--mut)}.lv2{color:var(--gra)}.lv3{color:var(--son)}
-@media(max-width:380px){.hud{font-size:14px}.pad button{font-size:12px}.pad button i{width:42px;height:42px}}
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="shell">
-  <div class="brand"><b id="stName">Garage Studio</b>
+<!-- Splash G13 -->
+<section id="boot" class="screen on" aria-label="Cargando">
+  <img src="img/g13.webp" alt="G13 Interactive" class="g13">
+  <p class="pres">presenta</p>
+  <div class="load"><i id="loadBar"></i></div>
+  <p class="loadTxt" id="loadTxt">Cargando…</p>
+</section>
+
+<!-- Título -->
+<section id="title" class="screen" aria-label="Pantalla de título">
+  <div class="tbg"></div>
+  <img src="img/logo.webp" alt="Insert Coin: Game Studio Tycoon" class="logo">
+  <button class="press" id="press">TOCA PARA EMPEZAR</button>
+  <nav class="tmenu" id="tmenu" hidden></nav>
+  <p class="copy">© G13 Interactive · v2.0</p>
+</section>
+
+<!-- Juego -->
+<section id="game" class="screen" aria-label="Juego">
+  <header class="top">
+    <div class="who"><b id="hName">Estudio</b><span id="hDate">Año 1 · Mes 1 · Sem 1</span></div>
     <div class="spd" role="group" aria-label="Velocidad">
-      <button data-open="menu" aria-label="Menú de partida" style="padding:0 10px">MENÚ</button>
-      <button data-spd="0" aria-label="Pausa">II</button><button data-spd="1" aria-label="Normal">&gt;</button><button data-spd="2" aria-label="Rápido">&gt;&gt;</button>
+      <button data-spd="0" aria-label="Pausa">II</button><button data-spd="1" aria-label="Normal">&gt;</button><button data-spd="2" aria-label="Rápido">&gt;&gt;</button><button data-open="menu" aria-label="Menú">≡</button>
     </div>
+  </header>
+  <div class="hud">
+    <div><small>Dinero</small><span id="hMoney">$0</span></div>
+    <div><small>Fans</small><span id="hFans">0</span></div>
+    <div><small>Ideas</small><span id="hRp">0</span></div>
+    <div><small>Trofeos</small><span id="hTro">0</span></div>
   </div>
-  <div class="screen"><div class="lcd">
-    <div class="hud">
-      <div><small id="hDate">Año 1</small><span id="hWeek">Mes 1 · Sem 1</span></div>
-      <div><small>Dinero</small><span id="hMoney">$0</span></div>
-      <div><small>Fans</small><span id="hFans">0</span></div>
-      <div><small>Ideas</small><span id="hRp">0</span></div>
-    </div>
-    <div class="scene" id="scene"></div>
-    <div class="tick" id="tick">Bienvenido a tu garage.</div>
-    <div class="stat" id="stat"></div>
-  </div></div>
-  <div class="pad">
+  <div class="scene" id="scene"><canvas id="cv" width="1400" height="1050"></canvas><div id="bubs"></div></div>
+  <div class="tick" id="tick"></div>
+  <div class="stat" id="stat"></div>
+  <nav class="pad">
     <button data-open="new"><i>+</i>Juego</button>
     <button data-open="team" id="bTeam"><i>EQ</i>Equipo</button>
-    <button data-open="res"><i>ID</i>Investigar</button>
+    <button data-open="mkt"><i>$</i>Mercado</button>
+    <button data-open="res"><i>ID</i>Ideas</button>
     <button data-open="cat"><i>CT</i>Catálogo</button>
     <button data-open="off"><i>ST</i>Estudio</button>
-  </div>
-</div>
+  </nav>
+</section>
+
 <div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
-
-<script>
-{
-const $=s=>document.querySelector(s);
-const R=(a,b)=>a+Math.random()*(b-a);
-const RI=(a,b)=>Math.floor(R(a,b+1));
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=n=>{n=Math.round(Math.abs(n));return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?Math.round(n/1e3)+'k':n.toLocaleString('es-MX')};
-const $$=n=>(n<0?'-$':'$')+fmt(n);
-const uid=()=>Math.random().toString(36).slice(2,9);
-
-const KEYS=['div','cre','gra','son'];
-const LAB={div:'Diversión',cre:'Creatividad',gra:'Gráficos',son:'Sonido'};
-const SK={prog:'Prog',dis:'Diseño',art:'Arte',aud:'Audio',vel:'Veloc'};
-const GENRES=[['Acción',0,[1.3,.8,1.2,.7]],['Aventura',0,[1,1.3,1,.7]],['Puzzle',0,[1.4,1.2,.6,.8]],['Deportes',0,[1.3,.7,1.2,.8]],['Plataformas',20,[1.3,.9,1.1,.7]],['RPG',30,[1,1.4,1,.8]],['Simulación',30,[1.2,1.3,.8,.6]],['Carreras',35,[1.2,.7,1.4,.9]],['Lucha',35,[1.3,.8,1.2,.8]],['Ritmo',40,[1.1,.9,.8,1.6]],['Estrategia',45,[1.2,1.4,.7,.6]],['Terror',50,[.9,1.1,1.1,1.3]]];
-const THEMES=[['Espacio',0],['Fantasía',0],['Fútbol',0],['Ninjas',0],['Zombis',0],['Lucha libre',15],['Piratas',15],['Cocina',15],['Robots',15],['Detectives',20],['Mascotas',20],['Dinosaurios',20],['Escuela',25],['Medieval',25],['Música',25],['Mitología mexicana',30],['Romance',30],['Ciudad',30]];
-const PLATS=[
- {n:'PC',from:1,to:99,lic:0,peak:0,fav:['Estrategia','Simulación','RPG']},
- {n:'Kairo 8',from:1,to:7,lic:4000,peak:1.4,fav:['Plataformas','Acción','Deportes']},
- {n:'Pockito',from:3,to:11,lic:8000,peak:1.3,fav:['Puzzle','RPG','Ritmo']},
- {n:'Vórtex 16',from:5,to:12,lic:15000,peak:1.8,fav:['Lucha','Plataformas','RPG']},
- {n:'Nova Station',from:8,to:16,lic:30000,peak:2.4,fav:['Carreras','Acción','Terror']},
- {n:'Celular',from:10,to:99,lic:2000,peak:0,fav:['Puzzle','Ritmo','Simulación']},
- {n:'Vórtex 64',from:11,to:18,lic:40000,peak:2.6,fav:['Plataformas','Carreras','Aventura']},
- {n:'Nova Station 2',from:14,to:22,lic:60000,peak:3.2,fav:['Deportes','Lucha','Acción']},
- {n:'Nube X',from:19,to:99,lic:80000,peak:3.8,fav:['RPG','Estrategia','Aventura']}];
-const SIZES=[{n:'Pequeño',len:10,cost:2000,t:45,m:1,min:1,off:0,bug:1},{n:'Mediano',len:18,cost:15000,t:170,m:2.2,min:3,off:0,bug:1},{n:'Grande',len:28,cost:90000,t:520,m:4,min:5,off:1,bug:2},{n:'AAA',len:40,cost:500000,t:1400,m:7,min:8,off:2,bug:3}];
-const OFFICES=[{n:'Garage',cap:3,rent:0,cost:0},{n:'Oficina',cap:6,rent:4000,cost:200000},{n:'Estudio',cap:9,rent:15000,cost:1500000}];
-const UPS=[{id:'m2d',n:'Motor 2D Pro',d:'+15% Gráficos',c:25},{id:'aud',n:'Kit de audio',d:'+20% Sonido',c:30},{id:'qa',n:'QA interno',d:'40% menos bugs',c:40},{id:'agil',n:'Metodologías ágiles',d:'+10% a todo',c:60},{id:'junta',n:'Sala creativa',d:'+20% Creatividad',c:70},{id:'m3d',n:'Motor 3D',d:'+30% Gráficos (desde el año 6)',c:90,yr:6},{id:'fun',n:'Laboratorio de juego',d:'+20% Diversión',c:120,yr:8}];
-const PH=[{n:'Diseño',w:{div:['dis',1],cre:['dis',2],gra:['art',.3],son:['aud',.3]}},{n:'Producción',w:{div:['prog',1.2],cre:['dis',.4],gra:['art',1.2],son:['aud',.8]}},{n:'Pulido',w:{div:['prog',.8],cre:['dis',.2],gra:['art',.5],son:['aud',.5]}}];
-const CB={'Deportes|Fútbol':3,'Lucha|Lucha libre':3,'Terror|Zombis':3,'RPG|Fantasía':3,'Simulación|Cocina':3,'Acción|Ninjas':3,'Estrategia|Medieval':3,'Aventura|Piratas':3,'Puzzle|Detectives':3,'Aventura|Mitología mexicana':3,'Ritmo|Música':3,'Simulación|Mascotas':3,'Estrategia|Espacio':3,'Simulación|Escuela':3,'Lucha|Robots':3,'Carreras|Ciudad':2,'Plataformas|Dinosaurios':2,'Acción|Espacio':2,'Terror|Escuela':2,'Puzzle|Cocina':2,'Ritmo|Zombis':2,'Deportes|Zombis':0,'Deportes|Romance':0,'Estrategia|Romance':0,'Carreras|Cocina':0,'Terror|Mascotas':0};
-const CLV=['Mala','Regular','Buena','Excelente'];
-const CRITICS=['Revista Pixel','GameZona','Control Total','Bit a Bit'];
-const FIRST=['Ana','Luis','Sofía','Diego','Valeria','Iván','Mariana','Héctor','Renata','Bruno','Camila','Toño','Ximena','Rafa','Lupita','Kenji','Aiko','Nico','Paula','Emilio','Fer','Sam','Lía','Omar'];
-const LAST=['Ruiz','Soto','Vega','Luna','Cruz','Ríos','Ortega','Navarro','Tanaka','Fuentes','Rocha','Salas','Méndez','Ibarra','Campos','Duarte'];
-const NA=['Súper','Mega','Turbo','Operación','Leyenda de','Crónicas de','Noche de','Pixel','Proyecto','El último','Furia de','Hiper'];
-const NB=['','',' 2',' X',' DX',': Origen',' Deluxe',' Extremo',' Total'];
-const LOOK={skin:['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'],hair:['#2b1d0e','#4a2c17','#151515','#a0522d','#d6b04c','#7d3fa0','#c23b2b'],shirt:['#1a95ba','#d8478c','#2f9a4f','#e09a00','#5b4fc4','#ef6c33','#3d3d46','#e0483e']};
-const look=()=>({skin:pick(LOOK.skin),hair:pick(LOOK.hair),shirt:pick(LOOK.shirt),hs:Math.random()<.45});
-
-let S,acc=0,modal=false,deskKey='',offers=null;
-const year=()=>Math.floor(S.w/48)+1, month=()=>Math.floor(S.w%48/4)+1, wk=()=>S.w%4+1;
-const genre=n=>GENRES.find(g=>g[0]===n);
-const plats=()=>PLATS.filter(p=>year()>=p.from&&year()<=p.to);
-function market(p){const y=year();if(p.n==='PC')return Math.min(2.6,.8+.09*y);if(p.n==='Celular')return Math.min(4,1+.25*(y-10));const age=y-p.from;return p.peak*Math.min(1,(age+1)/2)*(p.to-y<2?.55:1)}
-function mult(k){const u=S.up;let m=1;if(k==='gra'){if(u.m2d)m*=1.15;if(u.m3d)m*=1.3}if(k==='son'&&u.aud)m*=1.2;if(k==='cre'&&u.junta)m*=1.2;if(k==='div'&&u.fun)m*=1.2;if(k==='out'&&u.agil)m*=1.1;if(k==='bug'&&u.qa)m*=.6;return m}
-function comboOf(g,t){const k=g+'|'+t;if(CB[k]!=null)return CB[k];let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const v=h%100;return v<18?0:v<55?1:v<87?2:3}
-function person(q){const p={id:uid(),n:pick(FIRST)+' '+pick(LAST),lvl:1,look:look()};['prog','dis','art','aud'].forEach(k=>p[k]=clamp(Math.round(q+R(-16,14)),5,99));const sp=pick(['prog','dis','art','aud']);p[sp]=clamp(p[sp]+RI(10,22),5,99);p.sp=sp;p.vel=clamp(Math.round(q+R(-15,15)),10,99);const a=(p.prog+p.dis+p.art+p.aud)/4;p.sal=Math.round((1200+a*a*1.4)/100)*100;return p}
-function cands(){const q=20+year()*2.5+Math.log10(S.fans+10)*3;S.cands=[0,1,2].map(()=>person(q+R(-6,8)))}
-function fresh(name){S={v:1,name:name||'Garage Studio',w:0,money:40000,fans:0,rp:0,office:0,speed:1,staff:[{id:'f',n:'Tú',founder:true,prog:24,dis:24,art:20,aud:18,vel:50,lvl:1,sal:0,sp:'dis',look:{skin:'#e0ac69',hair:'#151515',shirt:'#3d3d46',hs:false}}],proj:null,con:null,games:[],gen:GENRES.filter(g=>!g[1]).map(g=>g[0]),thm:THEMES.filter(t=>!t[1]).map(t=>t[0]),up:{},disc:{},debt:0,log:'Bienvenido a tu garage. Empieza con un juego pequeño.',cands:[],hype:0,over:false,earned:0};cands()}
-function save(){try{localStorage.setItem('garage-studio-v1',JSON.stringify(S))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('garage-studio-v1'));if(s&&s.v===1){S=s;return true}}catch(e){}return false}
-function log(t){S.log=t;$('#tick').textContent=t}
-
-/* ---------- sprites ---------- */
-function sprite(p){if(!p)return `<svg viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="1" y="16" width="22" height="1" fill="#c98a55"/><rect x="1" y="17" width="22" height="2" fill="#8f5530"/><rect x="2" y="19" width="2" height="5" fill="#6d3f22"/><rect x="20" y="19" width="2" height="5" fill="#6d3f22"/><rect x="9" y="13" width="6" height="3" fill="#9aa1ab"/></svg>`;
-const L=p.look;return `<svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-<rect x="8" y="2" width="8" height="3" fill="${L.hair}"/><rect x="8" y="4" width="8" height="6" fill="${L.skin}"/><rect x="8" y="4" width="8" height="1" fill="${L.hair}"/>
-${L.hs?`<rect x="7" y="3" width="1" height="7" fill="${L.hair}"/><rect x="16" y="3" width="1" height="7" fill="${L.hair}"/>`:''}
-${p.founder?`<rect x="7" y="1" width="10" height="3" fill="#ffd23f"/><rect x="15" y="3" width="4" height="1" fill="#ffd23f"/>`:''}
-<rect x="10" y="7" width="1" height="1" fill="#1b1b1f"/><rect x="13" y="7" width="1" height="1" fill="#1b1b1f"/><rect x="11" y="9" width="2" height="1" fill="#0003"/>
-<rect x="7" y="10" width="10" height="7" fill="${L.shirt}"/><rect x="7" y="10" width="10" height="1" fill="#fff3"/>
-<g class="arms"><rect x="5" y="11" width="2" height="5" fill="${L.shirt}"/><rect x="17" y="11" width="2" height="5" fill="${L.shirt}"/><rect x="5" y="15" width="2" height="1" fill="${L.skin}"/><rect x="17" y="15" width="2" height="1" fill="${L.skin}"/></g>
-<rect x="9" y="12" width="6" height="4" fill="#c9ced6"/><rect x="11" y="13" width="2" height="2" fill="#fff" opacity=".8"/>
-<rect x="1" y="16" width="22" height="1" fill="#c98a55"/><rect x="1" y="17" width="22" height="2" fill="#8f5530"/><rect x="19" y="14" width="2" height="2" fill="#fff"/><rect x="21" y="14" width="1" height="1" fill="#fff"/>
-<rect x="2" y="19" width="2" height="5" fill="#6d3f22"/><rect x="20" y="19" width="2" height="5" fill="#6d3f22"/></svg>`}
-function decor(o){
- if(o===0)return `<div style="inset:0;background:#a3a5aa"></div><div style="left:5%;top:7%;width:42%;height:46%;background:repeating-linear-gradient(#c7c9cd 0 9px,#a9abaf 9px 12px);border:3px solid #6e7075"></div><div style="right:6%;top:12%;width:26%;height:5px;background:#6d3f22"></div><div style="right:9%;top:calc(12% - 18px);width:16px;height:18px;background:#e09a00"></div><div style="right:17%;top:calc(12% - 12px);width:20px;height:12px;background:#d8478c"></div><div style="left:58%;top:0;width:3px;height:14%;background:#333"></div><div style="left:calc(58% - 6px);top:14%;width:15px;height:12px;border-radius:50%;background:#ffe98a;box-shadow:0 0 18px 6px #ffe98a88"></div><div class="floor" style="background:#77726b repeating-linear-gradient(90deg,transparent 0 59px,#0000001a 59px 61px)"></div>`;
- if(o===1)return `<div style="inset:0;background:#f0d9a8"></div><div style="left:6%;top:8%;width:36%;height:42%;background:linear-gradient(#7fcdf5,#c3ecff);border:5px solid #fff;box-shadow:0 0 0 3px #1b1b1f"><div style="position:absolute;left:12%;top:20%;width:40%;height:16%;background:#fff;border-radius:10px"></div></div><div style="right:8%;top:10%;width:18%;height:30%;background:#1a95ba;border:3px solid #1b1b1f"><div style="position:absolute;inset:20% 15%;background:#ffd23f"></div></div><div style="right:30%;top:28%;width:14px;height:30px;background:#2f9a4f;border-radius:8px 8px 2px 2px"></div><div class="floor" style="background:#b57a45 repeating-linear-gradient(90deg,transparent 0 38px,#00000022 38px 40px)"></div>`;
- return `<div style="inset:0;background:#26355e"></div><div style="left:4%;top:6%;width:52%;height:44%;background:linear-gradient(#0d1631,#283c7a);border:4px solid #11182e"><div style="position:absolute;left:0;right:0;bottom:0;height:45%;background:repeating-linear-gradient(90deg,#11182e 0 14px,#1c2850 14px 22px,#11182e 22px 30px,#0b1124 30px 41px)"></div></div><div style="right:6%;top:8%;font:700 16px Silkscreen;color:#ffd23f;text-shadow:0 0 8px #ffd23f">GAME ON</div><div style="right:8%;top:24%;width:30px;height:56px;background:#e0483e;border:3px solid #11182e"><div style="position:absolute;inset:6px 4px 26px;background:#7fcdf5"></div></div><div class="floor" style="background:#8a2f3b repeating-linear-gradient(45deg,transparent 0 10px,#0000001a 10px 20px)"></div>`}
-function renderScene(force){const k=S.office+'|'+S.staff.map(s=>s.id).join(',');if(k===deskKey&&!force)return;deskKey=k;
- const cap=OFFICES[S.office].cap,rows=cap/3,w=[92,74,60][rows-1];
- let h='';for(let i=0;i<cap;i++){const p=S.staff[i];h+=`<div class="desk${p?'':' empty'}" data-i="${i}">${sprite(p)}${p?`<span class="nm">${esc(p.founder?'Tú':p.n.split(' ')[0])}</span>`:''}</div>`}
- $('#scene').innerHTML=decor(S.office)+`<div class="desks" id="desks" style="width:${w}%">${h}</div>`;setWork()}
-function setWork(){const d=$('#desks');if(d)d.classList.toggle('work',!!(S.proj||S.con))}
-function bubble(i,t,c,delay){setTimeout(()=>{const d=document.querySelector(`.desk[data-i="${i}"]`);if(!d)return;const b=document.createElement('span');b.className='bub '+c;b.textContent=t;d.appendChild(b);setTimeout(()=>b.remove(),1300)},delay??i*150)}
-
-/* ---------- simulación ---------- */
-function phaseOf(P){const f=P.wk/P.len;return f<.3?0:f<.8?1:2}
-function week(){S.w++;
- if(S.proj)devTick();else if(S.con)conTick();
- salesTick();
- if(S.w%4===0)monthTick();
- if(S.w%48===0)yearEnd();
- if(S.w%48===24&&year()>=2&&!S.over)expo();
- render();if(S.w%4===0)save()}
-function devTick(){const P=S.proj;P.wk++;const ph=phaseOf(P),sz=SIZES[P.size];
- S.staff.forEach((st,i)=>{const ws=KEYS.map(k=>{const [s,c]=PH[ph].w[k];return c*st[s]});let r=Math.random()*ws.reduce((a,b)=>a+b),k=KEYS[0];for(let j=0;j<4;j++){r-=ws[j];if(r<=0){k=KEYS[j];break}}
-  const stat=st[PH[ph].w[k][0]];const v=Math.max(1,Math.round(stat/10*1.1*R(.6,1.4)*(.7+st.vel/170)*mult('out')*mult(k)));
-  P.pts[k]+=v;bubble(i,'+'+v+' '+LAB[k],k);
-  if(ph===1&&Math.random()<clamp((75-st.prog)/110,.05,.55)*mult('bug')){P.bugs+=sz.bug;bubble(i,'¡Bug!','bug',i*150+450)}
-  if(ph===2)P.bugs=Math.max(0,P.bugs-Math.max(1,Math.round(st.prog/22)));
-  S.rp+=.35*(1+st.dis/120)});
- if(P.wk>=P.len)release()}
-function conTick(){const C=S.con;C.wk++;S.staff.forEach((s,i)=>bubble(i,'+trabajo','cash'));if(C.wk>=C.len){S.money+=C.pay;S.rp+=C.rp;log(`Entregaste "${C.n}": +${$$(C.pay)} y +${C.rp} ideas.`);S.con=null;setWork()}}
-const DEC=Array.from({length:16},(_,i)=>Math.exp(-i/4.5)),DS=DEC.reduce((a,b)=>a+b);
-function salesTick(){let wu=0;S.games.forEach(g=>{if(g.age>=16)return;const u=Math.round(g.plan*DEC[g.age]/DS);g.units+=u;g.rev+=u*12;S.money+=u*12;S.earned+=u*12;S.fans+=u*(g.total>=30?.04:g.total>=22?.025:.01);g.age++;wu+=u});S.weekUnits=wu}
-function monthTick(){const pay=S.staff.reduce((a,s)=>a+s.sal,0)+OFFICES[S.office].rent;S.money-=pay;if(pay)log(`Pagaste nómina y renta: ${$$(pay)}.`);
- if(S.money<0){S.debt++;if(S.debt>=3)return gameOver();log(`Estás en números rojos (${S.debt}/3 meses). Consigue dinero rápido.`)}else S.debt=0;cands()}
-function yearEnd(){const y=year()-1,gs=S.games.filter(g=>g.y===y).sort((a,b)=>b.total-a.total);if(gs[0]&&gs[0].total>=30){const g=gs[0];g.goty=true;const b=50000*y;S.money+=b;S.fans=Math.round(S.fans*1.2+5000);openModal(`<div class="sh"><h2>Premios del año ${y}</h2></div><p class="ctr">El Juego del Año es…</p><div class="big" style="font-size:26px;overflow-wrap:anywhere">${esc(g.name)}</div><p class="ctr">${g.total}/40 en la crítica. Te llevas ${$$(b)} y una ola de fans nuevos.</p><div class="acts"><button class="btn y" data-close>Seguir</button></div>`)}else log(`Terminó el año ${y}. Ningún juego tuyo se llevó premio.`)}
-function expo(){const best=Math.max(10,...S.games.slice(-3).map(g=>g.total)),base=(1000+S.fans*.12)*(best/30);const c1=15000+year()*2000,c2=80000+year()*10000;
- openModal(`<div class="sh"><h2>GameExpo ${year()}</h2></div><p>Llegó la feria de videojuegos más grande del año. ¿Pones stand?</p><div class="card"><b>Stand chico</b> · ${$$(c1)}<div class="note">Unos ${fmt(base)} fans nuevos.</div><button class="btn y" data-expo="1" ${S.money<c1?'disabled':''}>Rentar</button></div><div class="card"><b>Stand grande</b> · ${$$(c2)}<div class="note">Unos ${fmt(base*3.2)} fans nuevos y más hype.</div><button class="btn y" data-expo="2" ${S.money<c2?'disabled':''}>Rentar</button></div><div class="acts"><button class="btn g" data-close>No ir este año</button></div>`);
- S.expo={c1,c2,base}}
-function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=PLATS.find(p=>p.n===P.plat);
- const q=KEYS.reduce((a,k,i)=>a+P.pts[k]*g[2][i],0)/g[2].reduce((a,b)=>a+b)*4,target=sz.t*(1+.12*(year()-1)),r=q/target;
- const c=comboOf(P.genre,P.theme);const last=S.games[S.games.length-1];let rep=0;if(last&&last.genre===P.genre)rep=last.theme===P.theme?1.2:.3;
- const score=clamp(10*(1-Math.exp(-1.25*r))+[-2,-.5,.5,1.3][c]+(pl.fav.includes(P.genre)?.4:0)-Math.min(3,P.bugs/(target*.04))-rep,1,10);
- const sc=CRITICS.map(()=>clamp(Math.round(score+R(-1.2,1.2)),1,10)),total=sc.reduce((a,b)=>a+b),avg=total/4;
- const plan=(1200+S.fans*.35)*sz.m*market(pl)*(pl.fav.includes(P.genre)?1.25:1)*Math.pow(avg/10,3)*4.5*(1+S.hype/100);
- const G={id:uid(),name:P.name,genre:P.genre,theme:P.theme,plat:P.plat,size:sz.n,y:year(),sc,total,plan:Math.round(plan),units:0,rev:0,age:0,cost:P.cost,combo:c,bugs:P.bugs};
- S.games.push(G);S.disc[P.genre+'|'+P.theme]=c;S.proj=null;S.hype=0;setWork();
- const verdict=total>=36?'¡Obra maestra! Va directo al salón de la fama.':total>=30?'La crítica lo ama.':total>=22?'Un juego sólido.':total>=14?'Reseñas tibias.':'La crítica lo destrozó.';
- openModal(`<div class="sh"><h2>Reseñas</h2></div><div class="pname ctr">${esc(G.name)}</div><div class="meta ctr">${G.genre} · ${G.theme} · ${G.plat}</div><div class="crit">${sc.map((s,i)=>`<div><b>${s}</b><small>${CRITICS[i]}</small></div>`).join('')}</div><div class="big">${total}/40</div><p class="ctr">${verdict}</p><p class="ctr note">Combinación ${G.genre} + ${G.theme}: <span class="lv lv${c}">${CLV[c]}</span>${P.bugs>3?` · Salió con ${Math.round(P.bugs)} bugs`:''}</p><div class="acts"><button class="btn y" data-close>¡A las tiendas!</button></div>`);
- log(`"${G.name}" ya está a la venta.`)}
-function gameOver(){S.over=true;save();openModal(`<div class="sh"><h2>Bancarrota</h2></div><p>Tres meses seguidos en números rojos. El banco cerró ${esc(S.name)}.</p><p>Hiciste ${S.games.length} juegos y ganaste ${$$(S.earned)} en ventas.</p><div class="acts"><button class="btn y" data-act="reset">Empezar de nuevo</button></div>`,true)}
-
-/* ---------- render ---------- */
-function render(){$('#stName').textContent=S.name;$('#hDate').textContent='Año '+year();$('#hWeek').textContent=`Mes ${month()} · Sem ${wk()}`;const m=$('#hMoney');m.textContent=$$(S.money);m.classList.toggle('neg',S.money<0);$('#hFans').textContent=fmt(S.fans);$('#hRp').textContent=Math.floor(S.rp);
- document.querySelectorAll('[data-spd]').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.speed));
- $('#bTeam').classList.toggle('dot',S.staff.length<OFFICES[S.office].cap&&S.w<8);
- renderScene();let h='';
- if(S.proj){const P=S.proj,ph=phaseOf(P),ac=adCost();h=`<div class="pname">${esc(P.name)}</div><div class="meta">${P.genre} · ${P.theme} · ${P.plat} · ${SIZES[P.size].n}</div><div class="row"><span>Fase: <b>${PH[ph].n}</b></span><span>Sem ${P.wk}/${P.len}</span></div><div class="bar"><i style="width:${P.wk/P.len*100}%"></i></div><div class="pts">${KEYS.map(k=>`<div><b class="k-${k}">${P.pts[k]}</b><small>${LAB[k].slice(0,5)}.</small></div>`).join('')}<div><b class="k-bug">${Math.round(P.bugs)}</b><small>Bugs</small></div></div><div class="acts"><button class="btn y" data-act="ad" ${S.money<ac||S.hype>=100?'disabled':''}>Publicidad ${$$(ac)}</button><button class="btn g" disabled>Hype ${Math.round(S.hype)}%</button></div>`}
- else if(S.con){const C=S.con;h=`<div class="pname">${esc(C.n)}</div><div class="meta">Trabajo por encargo · paga ${$$(C.pay)} + ${C.rp} ideas</div><div class="row"><span>Avance</span><span>Sem ${C.wk}/${C.len}</span></div><div class="bar"><i style="width:${C.wk/C.len*100}%"></i></div>`}
- else h=`<div class="pname">Equipo libre</div><p class="meta">Arranca un juego nuevo o agarra un trabajo por encargo para juntar lana e ideas.</p><div class="acts"><button class="btn y" data-open="new">Nuevo juego</button><button class="btn g" data-open="con">Trabajo por encargo</button></div>`;
- const sel=S.games.filter(g=>g.age<16).slice(-3).reverse();if(sel.length)h+=`<div class="sell"><b>En tiendas</b>${sel.map(g=>`<div><span>${esc(g.name)}</span><span>${fmt(g.units)} uds</span></div>`).join('')}</div>`;
- $('#stat').innerHTML=h;$('#tick').textContent=S.log}
-const adCost=()=>S.proj?Math.round(5000*SIZES[S.proj.size].m*(1+.15*(year()-1))/500)*500:0;
-
-/* ---------- hojas ---------- */
-let sheetKind=null,form=null;
-const Q=[];
-function openModal(html,lock){if(modal&&sheetKind==='modal'&&!lock){Q.push(html);return}modal=true;sheetKind='modal';$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#ov').classList.add('on');$('#ov').dataset.lock=lock?'1':'';
- document.querySelectorAll('.crit div').forEach((d,i)=>setTimeout(()=>d.classList.add('on'),350+i*450))}
-function close(){if($('#ov').dataset.lock)return;if(sheetKind==='modal'&&Q.length){modal=false;return openModal(Q.shift())}$('#ov').classList.remove('on');modal=false;sheetKind=null;render();save()}
-const head=t=>`<div class="sh"><h2>${t}</h2><button class="x" data-close aria-label="Cerrar">X</button></div>`;
-function openSheet(k){sheetKind=k;modal=true;$('#ov').dataset.lock='';$('#ov').classList.add('on');drawSheet()}
-function drawSheet(){const k=sheetKind,sc=$('#sheet').scrollTop;let h='';
- if(k==='new')h=sheetNew();else if(k==='team')h=sheetTeam();else if(k==='res')h=sheetRes();else if(k==='cat')h=sheetCat();else if(k==='off')h=sheetOff();else if(k==='con')h=sheetCon();else if(k==='menu')h=sheetMenu();
- $('#sheet').innerHTML=h;$('#sheet').scrollTop=sc}
-function randName(t){return pick(NA)+' '+(t||pick(S.thm))+pick(NB)}
-function sheetNew(){if(S.proj||S.con)return head('Nuevo juego')+`<p>Tu equipo está ocupado. Termina lo que tienen en curso primero.</p>`;
- if(!form)form={name:randName(),genre:S.gen[0],theme:S.thm[0],plat:plats()[0].n,size:0};
- const pl=PLATS.find(p=>p.n===form.plat)||plats()[0];form.plat=pl.n;const sz=SIZES[form.size],cost=sz.cost+pl.lic,g=genre(form.genre);
- const keys=KEYS.map((k,i)=>[k,g[2][i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>LAB[x[0]]);const dk=S.disc[form.genre+'|'+form.theme];
- return head('Nuevo juego')+`<h3>Nombre</h3><div class="flex"><input type="text" id="gName" maxlength="40" value="${esc(form.name)}" aria-label="Nombre del juego"><button class="mini" data-act="rname">Al azar</button></div>
- <h3>Género</h3><div class="chips">${S.gen.map(n=>`<button class="chip${n===form.genre?' on':''}" data-f="genre" data-v="${esc(n)}">${n}</button>`).join('')}</div><p class="note">En ${form.genre} pesa más: ${keys.join(' y ')}.</p>
- <h3>Tema</h3><div class="chips">${S.thm.map(n=>`<button class="chip${n===form.theme?' on':''}" data-f="theme" data-v="${esc(n)}">${n}</button>`).join('')}</div><p class="note">${dk!=null?`Ya probaste esta combinación: <span class="lv lv${dk}">${CLV[dk]}</span>.`:'Combinación nueva: no sabes cómo va a caer.'}</p>
- <h3>Plataforma</h3><div class="chips">${plats().map(p=>`<button class="chip${p.n===form.plat?' on':''}" data-f="plat" data-v="${esc(p.n)}">${p.n} <small>${p.lic?$$(p.lic):'gratis'}</small></button>`).join('')}</div><p class="note">Mercado de ${pl.n}: ${'|'.repeat(Math.max(1,Math.round(market(pl)*3)))} · le va bien a ${pl.fav.join(', ')}.</p>
- <h3>Tamaño</h3><div class="chips">${SIZES.map((s,i)=>{const ok=S.staff.length>=s.min&&S.office>=s.off;return `<button class="chip${i===form.size?' on':''}" data-f="size" data-v="${i}" ${ok?'':'disabled'}>${s.n} <small>${s.len} sem</small></button>`}).join('')}</div><p class="note">Mediano pide 3 personas; Grande, 5 y oficina; AAA, 8 y estudio.</p>
- <div class="sum"><div class="row"><span>Desarrollo + licencia</span><b>${$$(cost)}</b></div><div class="row"><span>Tienes</span><b>${$$(S.money)}</b></div></div>
- <button class="btn y" style="width:100%" data-act="start" ${S.money<cost?'disabled':''}>Empezar desarrollo</button>`}
-function sheetTeam(){const cap=OFFICES[S.office].cap;const st=p=>`<div class="sts">${['prog','dis','art','aud','vel'].map(k=>`<div><b>${p[k]}</b>${SK[k]}</div>`).join('')}</div>`;
- return head(`Equipo ${S.staff.length}/${cap}`)+S.staff.map(p=>{const tc=1000+1500*p.lvl;return `<div class="card"><div class="top"><div class="av">${sprite(p)}</div><div class="who"><b>${esc(p.founder?'Tú (fundador)':p.n)}</b><span class="note">Nivel ${p.lvl} · ${p.sal?$$(p.sal)+'/mes':'sin sueldo'}</span></div></div>${st(p)}<p class="note">Capacitar (${$$(tc)}):</p><div class="chips">${['prog','dis','art','aud'].map(k=>`<button class="mini" data-train="${p.id}" data-k="${k}" ${S.money<tc?'disabled':''}>+${SK[k]}</button>`).join('')}${p.founder?'':`<button class="mini d" data-fire="${p.id}">${p.fireArm?'¿Seguro?':'Despedir'}</button>`}</div></div>`}).join('')
- +`<h3>Candidatos este mes</h3>`+(S.staff.length>=cap?`<p class="note">No caben más escritorios. Mejora tu ${OFFICES[S.office].n.toLowerCase()} en Estudio.</p>`:'')+S.cands.map(p=>`<div class="card"><div class="top"><div class="av">${sprite(p)}</div><div class="who"><b>${esc(p.n)}</b><span class="note">Fuerte en ${SK[p.sp]} · ${$$(p.sal)}/mes</span></div></div>${st(p)}<div class="acts"><button class="btn y" data-hire="${p.id}" ${S.staff.length>=cap||S.money<p.sal*2?'disabled':''}>Contratar · ${$$(p.sal*2)}</button></div></div>`).join('')}
-function sheetRes(){const lk=(arr,own,f)=>arr.filter(x=>!own.includes(x[0])).map(x=>`<button class="chip" data-unl="${f}" data-v="${esc(x[0])}" ${S.rp<x[1]?'disabled':''}>${x[0]} <small>${x[1]} ideas</small></button>`).join('')||'<span class="note">Todo desbloqueado.</span>';
- return head(`Investigar · ${Math.floor(S.rp)} ideas`)+`<p class="note">Las ideas salen al desarrollar juegos y de los trabajos por encargo.</p><h3>Géneros</h3><div class="chips">${lk(GENRES,S.gen,'gen')}</div><h3>Temas</h3><div class="chips">${lk(THEMES,S.thm,'thm')}</div><h3>Mejoras</h3>`+UPS.map(u=>{const has=S.up[u.id],lock=u.yr&&year()<u.yr;return `<div class="card"><div class="row"><b>${u.n}</b><span>${has?'Listo':u.c+' ideas'}</span></div><div class="note">${u.d}</div>${has?'':`<button class="mini" data-upg="${u.id}" ${S.rp<u.c||lock?'disabled':''}>${lock?'Disponible en el año '+u.yr:'Investigar'}</button>`}</div>`}).join('')}
-function sheetCat(){const gs=S.games.slice().reverse();const d=Object.entries(S.disc);
- return head(`Catálogo · ${S.games.length} juegos`)+(gs.length?gs.map(g=>`<div class="gl"><div class="row"><b>${esc(g.name)}${g.goty?'<span class="tr">GOTY</span>':''}</b><b>${g.total}/40</b></div><div class="note">${g.genre} · ${g.theme} · ${g.plat} · Año ${g.y} · ${g.sc.join(' / ')}</div><div class="row"><span>${fmt(g.units)} uds${g.age<16?' (vendiendo)':''}</span><span>${$$(g.rev-g.cost)} de ganancia</span></div></div>`).join(''):'<p>Aún no lanzas nada. Tu primer juego te espera.</p>')
- +`<h3>Libreta de combinaciones</h3>`+(d.length?`<div class="chips">${d.map(([k,v])=>`<span class="chip">${esc(k.replace('|',' + '))} · <span class="lv lv${v}">${CLV[v]}</span></span>`).join('')}</div>`:'<p class="note">Aquí se anotan las combinaciones género + tema que ya probaste.</p>')}
-function sheetOff(){const o=OFFICES[S.office],nx=OFFICES[S.office+1];
- return head(esc(S.name))+`<h3>Nombre del estudio</h3><div class="flex"><input type="text" id="sName" maxlength="28" value="${esc(S.name)}" aria-label="Nombre del estudio"><button class="mini" data-act="sname">Guardar</button></div>
- <h3>Instalaciones</h3><div class="card"><div class="row"><b>${o.n}</b><span>${o.cap} escritorios</span></div><div class="note">Renta: ${o.rent?$$(o.rent)+'/mes':'nada, es el garage de tu casa'}</div>${nx?`<p>Siguiente: <b>${nx.n}</b>, ${nx.cap} escritorios, renta ${$$(nx.rent)}/mes.</p><button class="btn y" data-act="move" ${S.money<nx.cost?'disabled':''}>Mudarse · ${$$(nx.cost)}</button>`:'<p class="note">Ya tienes el estudio más grande.</p>'}</div>
- <h3>Números</h3><div class="card"><div class="row"><span>Juegos lanzados</span><b>${S.games.length}</b></div><div class="row"><span>Ventas totales</span><b>${$$(S.earned)}</b></div><div class="row"><span>Premios GOTY</span><b>${S.games.filter(g=>g.goty).length}</b></div><div class="row"><span>Mejor calificación</span><b>${S.games.length?Math.max(...S.games.map(g=>g.total))+'/40':'—'}</b></div></div>
-`}
-let savedAt=null,ioMsg='';
-function saveCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
-function sheetMenu(){return head('Partida')+`<div class="card"><b>${esc(S.name)}</b><div class="note">Año ${year()} · ${$$(S.money)} · ${S.games.length} juegos</div><div class="acts"><button class="btn y" data-act="save">Guardar partida</button></div><p class="note">${savedAt?'Guardado a las '+savedAt+'.':'También se guarda sola cada mes del juego.'}</p></div>
- <div class="card"><b>Nueva partida</b><div class="note">Borra la partida actual de este navegador y empiezas desde el garage.</div><div class="acts"><button class="btn ${S.resetArm?'y':'g'}" data-act="${S.resetArm?'reset':'resetArm'}">${S.resetArm?'Sí, borrar y empezar de cero':'Empezar nueva partida'}</button>${S.resetArm?'<button class="btn g" data-act="resetNo">Cancelar</button>':''}</div></div>
- <div class="card"><b>Pasar la partida a otro dispositivo</b><div class="note">Copia el código aquí y pégalo en el otro celular o navegador.</div><div class="acts"><button class="btn g" data-act="copy">Copiar código</button></div><textarea id="ioCode" rows="3" style="width:100%;font:14px monospace;border:2px solid var(--ink);border-radius:8px;padding:8px;margin-top:8px" placeholder="Pega aquí un código para cargar esa partida" aria-label="Código de partida"></textarea><div class="acts"><button class="btn g" data-act="import">Cargar código</button></div>${ioMsg?`<p class="note">${esc(ioMsg)}</p>`:''}</div>`}
-const CN=['Port para otro estudio','Juego publicitario para una refresquera','Minijuego para un museo','Pruebas de QA externas','App educativa para una escuela','Animaciones para un comercial','Juego para una boda','Demo para una feria de tecnología'];
-function sheetCon(){if(S.proj||S.con)return head('Trabajo por encargo')+'<p>Tu equipo está ocupado.</p>';
- if(!offers){const pw=S.staff.reduce((a,s)=>a+(s.prog+s.dis+s.art+s.aud)/40,0)*(1+.1*(year()-1));offers=[3,5,8].map(len=>({n:pick(CN),len,pay:Math.round(pw*len*480/500)*500+1000,rp:Math.round(len*.8+S.staff.length)}))}
- return head('Trabajo por encargo')+`<p class="note">Lana segura mientras no estás desarrollando. No suma fans.</p>`+offers.map((o,i)=>`<div class="card"><b>${o.n}</b><div class="note">${o.len} semanas · ${$$(o.pay)} · +${o.rp} ideas</div><button class="btn y" data-con="${i}">Aceptar</button></div>`).join('')}
-
-/* ---------- eventos ---------- */
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
- if('close' in d)return close();
- if(d.spd!=null){S.speed=+d.spd;render();save();return}
- if(d.open){if(d.open==='menu'){ioMsg='';S.resetArm=false}if(d.open==='con')offers=null;if(d.open==='new')form=null;openSheet(d.open);return}
- if(d.f){const n=$('#gName');if(n)form.name=n.value;const prevT=form.theme;form[d.f]=d.f==='size'?+d.v:d.v;if(d.f==='theme'&&n&&n.value.includes(prevT))form.name=n.value.replace(prevT,d.v);return drawSheet()}
- if(d.train){const p=S.staff.find(x=>x.id===d.train),c=1000+1500*p.lvl;if(S.money<c)return;S.money-=c;p[d.k]=Math.min(99,p[d.k]+RI(4,8));p.lvl++;if(p.sal)p.sal=Math.round(p.sal*1.05/100)*100;log(`${p.founder?'Tomaste':p.n+' tomó'} un curso de ${SK[d.k]}.`);render();return drawSheet()}
- if(d.fire){const p=S.staff.find(x=>x.id===d.fire);if(!p.fireArm){p.fireArm=true;return drawSheet()}S.staff=S.staff.filter(x=>x!==p);log(`${p.n} dejó el estudio.`);render();return drawSheet()}
- if(d.hire){const p=S.cands.find(x=>x.id===d.hire);S.money-=p.sal*2;S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);log(`${p.n} se une al equipo.`);render();return drawSheet()}
- if(d.unl){const arr=d.unl==='gen'?GENRES:THEMES,x=arr.find(a=>a[0]===d.v);if(S.rp<x[1])return;S.rp-=x[1];S[d.unl].push(x[0]);log(`Desbloqueaste ${x[0]}.`);render();return drawSheet()}
- if(d.upg){const u=UPS.find(x=>x.id===d.upg);if(S.rp<u.c)return;S.rp-=u.c;S.up[u.id]=1;log(`Investigación lista: ${u.n}.`);render();return drawSheet()}
- if(d.con!=null){const o=offers[+d.con];S.con={...o,wk:0};offers=null;log(`Aceptaste: ${o.n}.`);close();setWork();return}
- if(d.expo){const x=S.expo,c=d.expo==='1'?x.c1:x.c2,f=Math.round(d.expo==='1'?x.base:x.base*3.2);S.money-=c;S.fans+=f;if(d.expo==='2')S.hype=Math.min(100,S.hype+20);log(`En la GameExpo ganaste ${fmt(f)} fans.`);$('#ov').dataset.lock='';return close()}
- const a=d.act;
- if(a==='rname'){form.name=randName(form.theme);return drawSheet()}
- if(a==='start'){const nm=($('#gName').value||'').trim()||randName(form.theme);const pl=PLATS.find(p=>p.n===form.plat),sz=SIZES[form.size],cost=sz.cost+pl.lic;if(S.money<cost)return;S.money-=cost;S.proj={name:nm,genre:form.genre,theme:form.theme,plat:pl.n,size:form.size,len:sz.len,wk:0,pts:{div:0,cre:0,gra:0,son:0},bugs:0,cost};if(S.speed===0)S.speed=1;log(`Arrancó el desarrollo de "${nm}".`);form=null;close();setWork();return}
- if(a==='ad'){const c=adCost();if(S.money<c)return;S.money-=c;S.hype=Math.min(100,S.hype+RI(12,20));log(`Lanzaste una campaña. Hype: ${Math.round(S.hype)}%.`);return render()}
- if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||'Garage Studio';render();return drawSheet()}
- if(a==='move'){const nx=OFFICES[S.office+1];if(S.money<nx.cost)return;S.money-=nx.cost;S.office++;log(`¡Te mudaste a ${nx.n.toLowerCase()}!`);render();return drawSheet()}
- if(a==='resetArm'){S.resetArm=true;return drawSheet()}
- if(a==='resetNo'){S.resetArm=false;return drawSheet()}
- if(a==='save'){save();const n=new Date();savedAt=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');log('Partida guardada.');return drawSheet()}
- if(a==='copy'){const c=saveCode();const ta=$('#ioCode');ta.value=c;ta.select();try{navigator.clipboard.writeText(c).then(()=>{ioMsg='Código copiado.';drawSheet()},()=>{ioMsg='Selecciona el texto del cuadro y cópialo a mano.';drawSheet();$('#ioCode').value=c})}catch(e){ioMsg='Selecciona el texto del cuadro y cópialo a mano.'}return}
- if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#ioCode').value.trim()))));if(o.v!==1||!o.staff)throw 0;S=o;S.resetArm=false;deskKey='';save();ioMsg='';log('Partida cargada.');close();return}catch(e){ioMsg='Ese código no es válido.';return drawSheet()}}
- if(a==='reset'){fresh(S.name);deskKey='';$('#ov').dataset.lock='';close();intro();return}
- if(a==='begin'){S.name=($('#iName').value||'').trim().slice(0,28)||'Garage Studio';$('#ov').dataset.lock='';close();return}
-});
-$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close();if(e.key===' '&&!modal&&e.target===document.body){e.preventDefault();S.speed=S.speed?0:1;render()}});
-function intro(){openModal(`<div class="sh"><h2>Garage Studio</h2></div><p>Tienes un garage, una laptop y ${$$(40000)}. La meta: convertirte en el estudio de videojuegos más grande del mundo.</p><p class="note">Desarrolla juegos, contrata gente, investiga géneros nuevos y encuentra las combinaciones que la crítica ama. Si pasas tres meses en números rojos, quiebras.</p><h3>¿Cómo se llama tu estudio?</h3><input type="text" id="iName" maxlength="28" value="${esc(S.name)}" aria-label="Nombre del estudio"><div class="acts"><button class="btn y" data-act="begin">Abrir el garage</button></div>`,true)}
-
-if(!load()){fresh();render();intro()}else{render();if(S.over)gameOver()}
-setInterval(()=>{if(modal||!S.speed||S.over)return;acc+=100;if(acc>=[0,1400,600][S.speed]){acc=0;week()}},100);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-}
-</script>
+<audio id="musTitle" src="audio/title.mp3" loop preload="auto"></audio>
+<audio id="musGame" src="audio/office.mp3" loop preload="auto"></audio>
+<script src="data.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

@@ -1,0 +1,321 @@
+// Insert Coin · Game Studio Tycoon — G13 Interactive
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a);
+const RI=(a,b)=>Math.floor(R(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{n=Math.round(Math.abs(n));return n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?Math.round(n/1e3)+'k':n.toLocaleString('es-MX')};
+const $$=n=>(n<0?'-$':'$')+fmt(n);
+const uid=()=>Math.random().toString(36).slice(2,9);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- opciones y audio ---------- */
+const CFG=Object.assign({music:true,sfx:true},store.get('ic-cfg')||{});
+let AC=null,curMus=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+function sfx(kind){if(!CFG.sfx||!AC)return;const seqs={click:[[660,.035,'square',.04]],coin:[[988,.06,'square',.05],[1319,.14,'square',.05]],good:[[523,.09],[659,.09],[784,.09],[1047,.28]],bad:[[330,.14,'triangle',.07],[220,.3,'triangle',.07]],bug:[[160,.07,'sawtooth',.03]],award:[[523,.12],[523,.12],[659,.12],[784,.2],[659,.12],[1047,.4]],hire:[[440,.06],[660,.12]]};
+ let t=AC.currentTime;(seqs[kind]||[]).forEach(([f,d,ty,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.92})}
+function music(which){const T=$('#musTitle'),G=$('#musGame');[T,G].forEach(a=>{a.volume=.45});curMus=which;
+ const want=which==='title'?T:which==='game'?G:null;[T,G].forEach(a=>{if(a!==want)a.pause()});
+ if(want&&CFG.music){const p=want.play();if(p&&p.catch)p.catch(()=>{})}}
+function saveCfg(){store.set('ic-cfg',CFG)}
+
+/* ---------- estado ---------- */
+let S=null,acc=0,modal=false,sheetKind=null,form=null,offers=null,wiz=null,savedAt=null,ioMsg='',screen='boot',frameT=0;
+const Q=[];
+const year=()=>Math.floor(S.w/48)+1, month=()=>Math.floor(S.w%48/4)+1, wk=()=>S.w%4+1;
+const genre=n=>GENRES.find(g=>g[0]===n);
+const plats=()=>PLATS.filter(p=>year()>=p.from&&year()<=p.to);
+const country=id=>COUNTRIES.find(c=>c.id===(id||S.country))||COUNTRIES[0];
+function market(p){const y=year();if(p.n==='PC')return Math.min(2.6,.8+.09*y);if(p.n==='Celular')return Math.min(4,1+.25*(y-10));const age=y-p.from;return p.peak*Math.min(1,(age+1)/2)*(p.to-y<2?.55:1)}
+function mult(k){const u=S.up,cb=country().b;let m=cb[k]||1;if(k==='gra'){if(u.m2d)m*=1.15;if(u.m3d)m*=1.3}if(k==='son'&&u.aud)m*=1.2;if(k==='cre'&&u.junta)m*=1.2;if(k==='div'&&u.fun)m*=1.2;if(k==='out'){if(u.agil)m*=1.1;m*=cb.vel||1}if(k==='bug'&&u.qa)m*=.6;return m}
+function comboOf(g,t){const k=g+'|'+t;if(CB[k]!=null)return CB[k];let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const v=h%100;return v<18?0:v<55?1:v<87?2:3}
+const look=()=>({skin:pick(LOOK.skin),hair:pick(LOOK.hair),shirt:pick(LOOK.shirt),hs:RI(0,6),acc:Math.random()<.55?0:RI(1,5),cap:pick(LOOK.shirt)});
+function personName(){const pool=NAMES[Math.random()<.7?country().nm:pick(Object.keys(NAMES))];return pick(pool[0])+' '+pick(pool[1])}
+function person(q){const p={id:uid(),n:personName(),lvl:1,look:look()};['prog','dis','art','aud'].forEach(k=>p[k]=clamp(Math.round(q+R(-16,14)),5,99));const sp=pick(['prog','dis','art','aud']);p[sp]=clamp(p[sp]+RI(10,22),5,99);p.sp=sp;p.vel=clamp(Math.round(q+R(-15,15)),10,99);const a=(p.prog+p.dis+p.art+p.aud)/4;p.sal=Math.round((1200+a*a*1.4)/100)*100;return p}
+function cands(){const q=20+year()*2.5+Math.log10(S.fans+10)*3;S.cands=[0,1,2,3].map(()=>person(q+R(-6,8)))}
+function news(t){S.news.unshift({w:S.w,t});if(S.news.length>40)S.news.length=40}
+function log(t){S.log=t;const k=$('#tick');if(k)k.textContent=t}
+const dateOf=w=>`A${Math.floor(w/48)+1} M${Math.floor(w%48/4)+1}`;
+
+function fresh(W){const sp=SPEC[W.spec],c=country(W.country),d=DIFF[W.diff];
+ S={v:2,slot:W.slot,name:W.studio||'Mi Estudio',country:W.country,diff:W.diff,w:0,money:Math.round(d.m*c.m),fans:0,rp:0,office:0,speed:1,
+  staff:[{id:'f',n:W.founder||'Fundador',founder:true,...sp.st,vel:50,lvl:1,sal:0,sp:W.spec,look:{...W.look}}],
+  proj:null,con:null,games:[],rgames:[],gen:GENRES.filter(g=>!g[1]).map(g=>g[0]),thm:THEMES.filter(t=>!t[1]).map(t=>t[0]),up:{},disc:{},debt:0,
+  log:'Bienvenido. Empieza con un juego pequeño o un trabajo por encargo.',cands:[],hype:0,over:false,earned:0,yrev:0,trophies:[],news:[],
+  rivals:RIVALS.map(r=>({...r,fans:RI(800,4000)*(1+r.sk),rev:0,yrev:0,games:0,dev:{left:RI(3,40)},sk:r.sk*[.85,1,1.12][W.diff]})),trend:null,ended:false,started:Date.now()};
+ cands();yearStart();news(`${S.name} abre sus puertas en un garage de ${c.n}.`)}
+
+/* ---------- partidas ---------- */
+const slotKey=n=>'ic-slot-'+n;
+function save(){if(!S)return false;S.saved=Date.now();const ok=store.set(slotKey(S.slot),S);store.set('ic-last',S.slot);return ok}
+function slots(){return [1,2,3].map(n=>({n,s:store.get(slotKey(n))}))}
+function loadSlot(n){const s=store.get(slotKey(n));if(!s||s.v!==2)return false;S=s;store.set('ic-last',n);return true}
+
+/* ---------- escena ---------- */
+const IMG={};const SC=4.6;
+function deskPos(i){const o=OFFICES[S.office],[ni,nj]=o.g,ii=i%ni-(ni-1)/2,jj=Math.floor(i/ni)-(nj-1)/2;return [o.c[0]+(ii-jj)*o.s,o.c[1]+(ii+jj)*o.s/2]}
+function drawScene(){const cv=$('#cv');if(!cv||screen!=='game'||!S)return;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+ const room=IMG['room'+S.office];x.fillStyle='#0e1233';x.fillRect(0,0,1400,1050);if(room&&room.complete)x.drawImage(room,0,0,1400,1050);
+ const o=OFFICES[S.office],work=!!(S.proj||S.con)&&S.speed>0;
+ const items=Array.from({length:o.cap},(_,i)=>({i,p:deskPos(i)})).sort((a,b)=>a.p[1]-b.p[1]);
+ for(const it of items){const st=S.staff[it.i],[px,py]=it.p,dx=Math.round(px-24*SC),dy=Math.round(py-40*SC),dw=SPR.W*SC,dh=SPR.H*SC;
+  if(!st){x.globalAlpha=.7;x.drawImage(SPR.emptyDesk(),dx,dy,dw,dh);x.globalAlpha=1;continue}
+  const fr=SPR.frames(st.look);let f=0;if(work)f=(frameT+it.i)%2;else if((frameT+it.i*7)%23===0)f=2;
+  x.drawImage(fr[f],dx,dy,dw,dh)}}
+function bubble(i,t,c,delay){setTimeout(()=>{const b=$('#bubs');if(!b||!S.staff[i]||i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const e=document.createElement('span');e.className='bub '+c;e.textContent=t;e.style.left=(px/14)+'%';e.style.top=((py-195)/10.5)+'%';b.appendChild(e);setTimeout(()=>e.remove(),1350)},delay??i*140)}
+
+/* ---------- simulación ---------- */
+function phaseOf(P){const f=P.wk/P.len;return f<.3?0:f<.8?1:2}
+function week(){S.w++;
+ if(S.proj)devTick();else if(S.con)conTick();
+ rivalTick();salesTick();
+ if(S.w%4===0)monthTick();
+ if(S.w%48===0){yearEnd();yearStart()}
+ if(S.w%48===24&&year()>=2&&!S.over)expo();
+ if(!S.ended&&year()>30){S.ended=true;endCareer()}
+ render();if(S.w%4===0)save()}
+function devTick(){const P=S.proj;P.wk++;const ph=phaseOf(P),sz=SIZES[P.size];
+ S.staff.forEach((st,i)=>{const ws=KEYS.map(k=>{const [s,c]=PH[ph].w[k];return c*st[s]});let r=Math.random()*ws.reduce((a,b)=>a+b),k=KEYS[0];for(let j=0;j<4;j++){r-=ws[j];if(r<=0){k=KEYS[j];break}}
+  const stat=st[PH[ph].w[k][0]];const v=Math.max(1,Math.round(stat/10*1.1*R(.6,1.4)*(.7+st.vel/170)*mult('out')*mult(k)));
+  P.pts[k]+=v;bubble(i,'+'+v+' '+LAB[k],k);
+  if(ph===1&&Math.random()<clamp((75-st.prog)/110,.05,.55)*mult('bug')*(country().b.bug||1)){P.bugs+=sz.bug;bubble(i,'¡Bug!','bug',i*140+450);if(i===0)sfx('bug')}
+  if(ph===2)P.bugs=Math.max(0,P.bugs-Math.max(1,Math.round(st.prog/22)));
+  S.rp+=.35*(1+st.dis/120)});
+ if(P.wk>=P.len)release()}
+function conTick(){const C=S.con;C.wk++;S.staff.forEach((s,i)=>bubble(i,'+trabajo','cash'));if(C.wk>=C.len){S.money+=C.pay;S.rp+=C.rp;sfx('coin');log(`Entregaste "${C.n}": +${$$(C.pay)} y +${C.rp} ideas.`);S.con=null}}
+const fanBase=f=>1200+3*Math.pow(Math.max(0,f),.8);
+const fanGain=f=>Math.max(.05,1-f/6e7);
+const DEC=Array.from({length:16},(_,i)=>Math.exp(-i/4.5)),DS=DEC.reduce((a,b)=>a+b);
+function salesTick(){let wu=0;const fb=country().b.fans||1;
+ S.games.forEach(g=>{g.lw=0;if(g.age>=16)return;const u=Math.round(g.plan*DEC[g.age]/DS);g.units+=u;g.lw=u;g.rev+=u*12;S.money+=u*12;S.earned+=u*12;S.yrev+=u*12;S.fans+=u*(g.total>=30?.04:g.total>=22?.025:.01)*fb*fanGain(S.fans);g.age++;wu+=u});
+ S.rgames.forEach(g=>{g.lw=0;if(g.age>=16)return;const u=Math.round(g.plan*DEC[g.age]/DS);g.units+=u;g.lw=u;g.rev+=u*12;const r=S.rivals[g.rv];if(r){r.rev+=u*12;r.yrev+=u*12;r.fans+=u*(g.total>=30?.035:g.total>=22?.02:.008)*fanGain(r.fans)}g.age++});
+ S.weekUnits=wu}
+function gameName(t){return pick(NA)+' '+(t||pick(THEMES)[0])+pick(NB)}
+function rivalTick(){S.rivals.forEach((r,ri)=>{
+ if(r.dev){if(--r.dev.left<=0)rivalRelease(r,ri);return}
+ if(Math.random()<.045)r.dev={left:RI(12,32)}});}
+function rivalRelease(r,ri){r.dev=null;r.sk=Math.min(.97,r.sk+R(.004,.02));const y=year();
+ const gn=Math.random()<.7?pick(r.g):pick(GENRES)[0],th=pick(THEMES)[0],pl=pick(plats());
+ const last=S.rgames.filter(g=>g.rv===ri).slice(-1)[0];let name,fr=null,num=1;
+ if(last&&last.total>=28&&Math.random()<.35){fr=last.fr||last.id;num=(last.num||1)+1;name=(last.base||last.name)+' '+num}else name=gameName(th);
+ const avg=clamp(1.9+r.sk*9+[-2,-.6,.4,1][comboOf(gn,th)]*.6+R(-1.7,1.5),1,10);
+ const sc=CRITICS.map(()=>clamp(Math.round(avg+R(-1.2,1.2)),1,10)),total=sc.reduce((a,b)=>a+b);
+ const szm=clamp(1+(y-1)*.25+r.sk*2,1,7);
+ const plan=fanBase(r.fans)*szm*market(pl)*Math.pow(total/40,3)*4.5*(S.trend&&S.trend.up===gn?1.25:S.trend&&S.trend.down===gn?.8:1)*R(.7,1.3);
+ const sub={};KEYS.forEach(k=>sub[k]=clamp(Math.round(total/4+R(-1.6,1.6)),1,10));
+ const G={id:uid(),name,base:fr?(last.base||last.name):name,fr,num,genre:gn,theme:th,plat:pl.n,y,w:S.w,sc,total,sub,plan:Math.round(plan),units:0,rev:0,age:0,rv:ri,studio:r.n};
+ S.rgames.push(G);r.games++;if(S.rgames.length>160)S.rgames.splice(0,S.rgames.length-160);
+ if(total>=28||Math.random()<.5)news(`${r.n} lanza "${name}" (${gn}) · ${total}/40`)}
+function monthTick(){const pay=S.staff.reduce((a,s)=>a+s.sal,0)+OFFICES[S.office].rent;S.money-=pay;if(pay)log(`Pagaste nómina y renta: ${$$(pay)}.`);
+ if(S.money<0){S.debt++;if(S.debt>=3)return gameOver();log(`Estás en números rojos (${S.debt}/3 meses). Consigue dinero rápido.`);sfx('bad')}else S.debt=0;
+ cands();if(Math.random()<.11)randomEvent()}
+function randomEvent(){const g=S.games.filter(x=>x.age<16).slice(-1)[0];const E=[
+ ()=>{const f=Math.round(300+S.fans*.03);S.fans+=f;return `Una revista te entrevistó: +${fmt(f)} fans.`},
+ ()=>{S.rp+=10;return 'Hackathon de fin de semana en el estudio: +10 ideas.'},
+ ()=>{const c=1500*year();S.money-=c;return `Se descompuso equipo de la oficina: -${$$(c)}.`},
+ ()=>{if(!S.proj)return null;S.proj.wk=Math.max(0,S.proj.wk-1);return 'Se fue la luz toda una tarde: el proyecto se retrasó una semana.'},
+ ()=>{if(!g)return null;g.plan=Math.round(g.plan*1.3);return `Un streamer famoso jugó "${g.name}": las ventas suben.`},
+ ()=>{if(!g)return null;g.plan=Math.round(g.plan*.88);return `Circula una copia pirata de "${g.name}": las ventas bajan un poco.`},
+ ()=>{const p=pick(S.staff);p[p.sp]=Math.min(99,p[p.sp]+3);return `${p.founder?'Tuviste':p.n+' tuvo'} una racha de inspiración: +3 en ${SK[p.sp]}.`}];
+ const t=pick(E)();if(t){log(t);news(t)}}
+function yearStart(){const y=year();const all=GENRES.map(g=>g[0]);const up=pick(all);let down=pick(all);while(down===up)down=pick(all);S.trend={up,down,y};
+ news(`Tendencia del año ${y}: ${up} está de moda; ${down} va a la baja.`);
+ PLATS.filter(p=>p.from===y&&y>1).forEach(p=>news(`Sale a la venta la consola ${p.n}.`));PLATS.filter(p=>p.to===y-1).forEach(p=>news(`${p.n} deja de fabricarse.`));
+ S.rivals.forEach(r=>r.yrev=0)}
+function yearEnd(){const y=year()-1;const all=[...S.games.map(g=>({...g,me:true,studio:S.name})),...S.rgames].filter(g=>g.y===y);const studioRev=[{n:S.name,me:true,v:S.yrev},...S.rivals.map(r=>({n:r.n,v:r.yrev}))];S.yrev=0;
+ if(all.length<3){log(`Terminó el año ${y}.`);return}
+ const cats=[{id:'goty',n:'Juego del Año',f:g=>g.total},{id:'div',n:'Más Divertido',f:g=>g.sub.div},{id:'cre',n:'Mejor Diseño',f:g=>g.sub.cre},{id:'gra',n:'Mejores Gráficos',f:g=>g.sub.gra},{id:'son',n:'Mejor Sonido',f:g=>g.sub.son}];
+ const cnt={};all.forEach(g=>cnt[g.genre]=(cnt[g.genre]||0)+1);Object.entries(cnt).filter(e=>e[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).forEach(([gn])=>cats.push({id:'g',n:'Mejor juego de '+gn,f:g=>g.genre===gn?g.total:-1}));
+ if(all.filter(g=>g.num>1).length>=2)cats.push({id:'seq',n:'Mejor Secuela',f:g=>g.num>1?g.total:-1});
+ let html='',wins=0,prize=0;
+ cats.forEach(c=>{const nom=all.filter(g=>c.f(g)>=0).map(g=>({g,v:c.f(g)+g.total/100+Math.random()/1000})).sort((a,b)=>b.v-a.v).slice(0,3);if(!nom.length)return;const w=nom[0].g;
+  if(w.me){wins++;const pz=Math.round((c.id==='goty'?AWARD_PRIZE.goty:AWARD_PRIZE.cat)*(1+.15*(y-1)));prize+=pz;S.trophies.push({y,cat:c.n,game:w.name});const og=S.games.find(x=>x.id===w.id);if(og){og.awards=(og.awards||0)+1;if(c.id==='goty')og.goty=true}}
+  else{const r=S.rivals[w.rv];if(r)r.fans*=1.04}
+  html+=`<div class="award${w.me?' win':''}"><b>${c.n}</b><ol>${nom.map((n,i)=>`<li class="${n.g.me?'me':''}">${esc(n.g.name)} <small>· ${esc(n.g.me?S.name:n.g.studio)}${i===0?' · GANADOR':''}</small></li>`).join('')}</ol></div>`;
+  if(c.id==='goty')news(`"${w.name}" de ${w.me?S.name:w.studio} gana el Juego del Año ${y}.`)});
+ const sr=studioRev.sort((a,b)=>b.v-a.v);if(sr[0].me){wins++;prize+=Math.round(60000*(1+.15*(y-1)));S.trophies.push({y,cat:'Estudio del Año',game:'—'})}
+ html+=`<div class="award${sr[0].me?' win':''}"><b>Estudio del Año</b><ol>${sr.slice(0,3).map((s,i)=>`<li class="${s.me?'me':''}">${esc(s.n)} <small>· ${$$(s.v)} en ventas${i===0?' · GANADOR':''}</small></li>`).join('')}</ol></div>`;
+ if(wins){S.money+=prize;S.fans=Math.round(S.fans*(1+.06*wins)+2000*wins)}
+ openModal(`<div class="sh"><h2>Premios Insert ${y}</h2></div><p class="ctr">${wins?`¡Ganaste ${wins} ${wins>1?'premios':'premio'}! Te llevas ${$$(prize)} y una ola de fans.`:'Esta vez no ganaste nada. El año que entra es tuyo.'}</p>${html}<div class="acts"><button class="btn y" data-close>Seguir</button></div>`);
+ sfx(wins?'award':'click')}
+function expo(){const best=Math.max(10,...S.games.slice(-3).map(g=>g.total)),base=(1000+S.fans*.12)*(best/30);const c1=15000+year()*2000,c2=80000+year()*10000;S.expo={c1,c2,base};
+ openModal(`<div class="sh"><h2>GameExpo ${year()}</h2></div><p>Llegó la feria de videojuegos más grande del año. Tus rivales ya rentaron stand. ¿Vas?</p><div class="card"><b>Stand chico</b> · ${$$(c1)}<div class="note">Unos ${fmt(base)} fans nuevos.</div><button class="btn y" data-expo="1" ${S.money<c1?'disabled':''}>Rentar</button></div><div class="card"><b>Stand grande</b> · ${$$(c2)}<div class="note">Unos ${fmt(base*3.2)} fans nuevos y +20% de hype.</div><button class="btn y" data-expo="2" ${S.money<c2?'disabled':''}>Rentar</button></div><div class="acts"><button class="btn" data-close>No ir este año</button></div>`)}
+function franchises(){const m={};S.games.forEach(g=>{const k=g.fr||g.id;if(!m[k]||m[k].num<(g.num||1))m[k]=g});return Object.values(m)}
+function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=PLATS.find(p=>p.n===P.plat);
+ const q=KEYS.reduce((a,k,i)=>a+P.pts[k]*g[2][i],0)/g[2].reduce((a,b)=>a+b)*4,target=sz.t*(1+.12*(year()-1)),r=q/target;
+ const c=comboOf(P.genre,P.theme);const last=S.games[S.games.length-1];let rep=0,notes=[];
+ const prev=P.seq?S.games.find(x=>x.id===P.seq):null;
+ if(!prev&&last&&last.genre===P.genre){rep=last.theme===P.theme?1.2:.3;if(rep>1)notes.push('La crítica siente que repetiste la fórmula.')}
+ let seqMod=0;if(prev){const avgPrev=prev.total/4;if(S.w-prev.w<48){seqMod-=.6;notes.push('Secuela apresurada: salió muy pronto.')}}
+ const base=10*(1-Math.exp(-1.25*r))+[-2,-.5,.5,1.3][c]+(pl.fav.includes(P.genre)?.4:0)-Math.min(3,P.bugs/(target*.04))-rep+seqMod;
+ let score=clamp(base,1,10);if(prev&&score<prev.total/4-1){score=clamp(score-.4,1,10);notes.push('No supera a la entrega anterior.')}
+ const sc=CRITICS.map(()=>clamp(Math.round(score+R(-1.2,1.2)),1,10)),total=sc.reduce((a,b)=>a+b),avg=total/4;
+ const rat=KEYS.map(k=>P.pts[k]+1),rm=rat.reduce((a,b)=>a+b)/4;const sub={};KEYS.forEach((k,i)=>sub[k]=clamp(Math.round(avg+2.5*(rat[i]/rm-1)+R(-.7,.7)),1,10));
+ const cty=country();const local=cty.g.includes(P.genre)||cty.t.includes(P.theme);
+ let comp=1,rivals=[];S.rgames.filter(x=>x.genre===P.genre&&S.w-x.w<=6&&x.total>=total).forEach(x=>{comp*=.86;rivals.push(x)});comp=Math.max(.55,comp);
+ const tr=S.trend&&S.trend.up===P.genre?1.25:S.trend&&S.trend.down===P.genre?.8:1;
+ const fame=prev?1+Math.max(-.3,(prev.total/40-.5)*1.6):1;
+ const plan=fanBase(S.fans)*sz.m*market(pl)*(pl.fav.includes(P.genre)?1.25:1)*Math.pow(avg/10,3)*4.5*(1+S.hype/100)*(local?1.15:1)*comp*tr*fame*(S.up.online?1.15:1);
+ const G={id:uid(),name:P.name,genre:P.genre,theme:P.theme,plat:P.plat,size:sz.n,y:year(),w:S.w,sc,total,sub,plan:Math.round(plan),units:0,rev:0,age:0,cost:P.cost,combo:c,bugs:P.bugs,fr:prev?(prev.fr||prev.id):null,num:prev?(prev.num||1)+1:1,me:true};
+ S.games.push(G);S.disc[P.genre+'|'+P.theme]=c;S.proj=null;S.hype=0;
+ if(rivals.length)notes.push(`Compite contra "${rivals[0].name}" de ${rivals[0].studio}.`);
+ if(tr>1)notes.push(`${P.genre} está de moda este año.`);if(tr<1)notes.push(`${P.genre} va a la baja este año.`);
+ if(local)notes.push(`Al público de ${cty.n} le encanta este tipo de juego.`);
+ const verdict=total>=36?'¡Obra maestra! Va directo al salón de la fama.':total>=30?'La crítica lo ama.':total>=22?'Un juego sólido.':total>=14?'Reseñas tibias.':'La crítica lo destrozó.';
+ news(`${S.name} lanza "${G.name}" (${G.genre}) · ${total}/40`);
+ openModal(`<div class="sh"><h2>Reseñas</h2></div><div class="pname ctr">${esc(G.name)}</div><div class="meta ctr">${G.genre} · ${G.theme} · ${G.plat}${G.num>1?' · Secuela':''}</div><div class="crit">${sc.map((s,i)=>`<div><b>${s}</b><small>${CRITICS[i]}</small></div>`).join('')}</div><div class="big">${total}/40</div><p class="ctr">${verdict}</p><p class="ctr note">Combinación ${G.genre} + ${G.theme}: <span class="lv lv${c}">${CLV[c]}</span>${P.bugs>3?` · Salió con ${Math.round(P.bugs)} bugs`:''}</p>${notes.map(n=>`<p class="note ctr">${esc(n)}</p>`).join('')}<div class="acts"><button class="btn y" data-close>¡A las tiendas!</button></div>`);
+ sfx(total>=26?'good':total<16?'bad':'coin');log(`"${G.name}" ya está a la venta.`)}
+function gameOver(){S.over=true;save();sfx('bad');openModal(`<div class="sh"><h2>Bancarrota</h2></div><p>Tres meses seguidos en números rojos. El banco cerró ${esc(S.name)}.</p><p>Hiciste ${S.games.length} juegos, ganaste ${S.trophies.length} trofeos y vendiste ${$$(S.earned)}.</p><div class="acts"><button class="btn y" data-act="toTitle">Volver al título</button></div>`,true)}
+function endCareer(){const rk=rankStudios();const pos=rk.findIndex(x=>x.me)+1;sfx('award');
+ openModal(`<div class="sh"><h2>Fin de la carrera</h2></div><p>Pasaron 30 años desde que abriste el garage. ${esc(S.name)} terminó en el lugar <b>#${pos}</b> de la industria.</p><div class="card"><div class="row"><span>Juegos</span><b>${S.games.length}</b></div><div class="row"><span>Trofeos</span><b>${S.trophies.length}</b></div><div class="row"><span>Ventas totales</span><b>${$$(S.earned)}</b></div><div class="row"><span>Fans</span><b>${fmt(S.fans)}</b></div></div><p class="note">Puedes seguir jugando todo lo que quieras.</p><div class="acts"><button class="btn y" data-close>Seguir jugando</button></div>`)}
+function rankStudios(){return [{n:S.name,me:true,fans:S.fans,rev:S.earned,games:S.games.length,c:S.country},...S.rivals.map(r=>({n:r.n,fans:r.fans,rev:r.rev,games:r.games,c:r.c}))].sort((a,b)=>b.fans-a.fans)}
+
+/* ---------- render ---------- */
+function render(){if(!S||screen!=='game')return;
+ $('#hName').textContent=S.name;$('#hDate').textContent=`${country().id} · Año ${year()} · Mes ${month()} · Sem ${wk()}`;
+ const m=$('#hMoney');m.textContent=$$(S.money);m.classList.toggle('neg',S.money<0);$('#hFans').textContent=fmt(S.fans);$('#hRp').textContent=Math.floor(S.rp);$('#hTro').textContent=S.trophies.length;
+ document.querySelectorAll('[data-spd]').forEach(b=>b.classList.toggle('on',+b.dataset.spd===S.speed));
+ $('#bTeam').classList.toggle('dot',S.staff.length<OFFICES[S.office].cap&&S.w<8);
+ let h='';
+ if(S.proj){const P=S.proj,ph=phaseOf(P),ac=adCost();h=`<div class="pname">${esc(P.name)}</div><div class="meta">${P.genre} · ${P.theme} · ${P.plat} · ${SIZES[P.size].n}${P.seq?' · Secuela':''}</div><div class="row"><span>Fase: <b>${PH[ph].n}</b></span><span>Sem ${P.wk}/${P.len}</span></div><div class="bar"><i style="width:${P.wk/P.len*100}%"></i></div><div class="pts">${KEYS.map(k=>`<div><b class="k-${k}">${P.pts[k]}</b><small>${LAB[k].slice(0,5)}.</small></div>`).join('')}<div><b class="k-bug">${Math.round(P.bugs)}</b><small>Bugs</small></div></div><div class="acts"><button class="btn y" data-act="ad" ${S.money<ac||S.hype>=100?'disabled':''}>Publicidad ${$$(ac)}</button><button class="btn" disabled>Hype ${Math.round(S.hype)}%</button></div>`}
+ else if(S.con){const C=S.con;h=`<div class="pname">${esc(C.n)}</div><div class="meta">Trabajo por encargo · paga ${$$(C.pay)} + ${C.rp} ideas</div><div class="row"><span>Avance</span><span>Sem ${C.wk}/${C.len}</span></div><div class="bar"><i style="width:${C.wk/C.len*100}%"></i></div>`}
+ else h=`<div class="pname">Equipo libre</div><p class="meta">Arranca un juego nuevo o agarra un trabajo por encargo para juntar dinero e ideas.</p><div class="acts"><button class="btn y" data-open="new">Nuevo juego</button><button class="btn" data-open="con">Trabajo por encargo</button></div>`;
+ const sel=S.games.filter(g=>g.age<16).slice(-3).reverse();if(sel.length)h+=`<div class="sell"><b>En tiendas</b>${sel.map(g=>`<div><span>${esc(g.name)} <small class="note">#${chartPos(g)||'—'}</small></span><span>${fmt(g.units)} uds</span></div>`).join('')}</div>`;
+ $('#stat').innerHTML=h;$('#tick').textContent=S.log}
+function chartPos(g){const ch=chart();const i=ch.findIndex(x=>x.id===g.id);return i<0?0:i+1}
+function chart(){return [...S.games,...S.rgames].filter(g=>g.age>0&&g.age<=16&&g.lw>0).sort((a,b)=>b.lw-a.lw).slice(0,10)}
+const adCost=()=>S.proj?Math.round(5000*SIZES[S.proj.size].m*(1+.15*(year()-1))/500)*500:0;
+
+/* ---------- hojas ---------- */
+function openModal(html,lock){if(modal&&sheetKind==='modal'&&!lock){Q.push(html);return}modal=true;sheetKind='modal';$('#sheet').innerHTML=html;$('#sheet').scrollTop=0;$('#ov').classList.add('on');$('#ov').dataset.lock=lock?'1':'';
+ document.querySelectorAll('.crit div').forEach((d,i)=>setTimeout(()=>d.classList.add('on'),350+i*450))}
+function close(force){if($('#ov').dataset.lock&&!force)return;$('#ov').dataset.lock='';if(sheetKind==='modal'&&Q.length){modal=false;return openModal(Q.shift())}$('#ov').classList.remove('on');modal=false;sheetKind=null;if(screen==='game'){render();save()}}
+const head=t=>`<div class="sh"><h2>${t}</h2><button class="x" data-close aria-label="Cerrar">X</button></div>`;
+function openSheet(k){sheetKind=k;modal=true;$('#ov').dataset.lock='';$('#ov').classList.add('on');$('#sheet').scrollTop=0;drawSheet()}
+function drawSheet(){const k=sheetKind,sc=$('#sheet').scrollTop;const F={new:sheetNew,team:sheetTeam,res:sheetRes,cat:sheetCat,off:sheetOff,con:sheetCon,menu:sheetMenu,mkt:sheetMkt,wiz:sheetWiz,load:sheetLoad,opts:sheetOpts,cred:sheetCred}[k];if(!F)return;$('#sheet').innerHTML=F();$('#sheet').scrollTop=sc}
+function randName(t){return gameName(t||pick(S.thm))}
+function sheetNew(){if(S.proj||S.con)return head('Nuevo juego')+`<p>Tu equipo está ocupado. Termina lo que tienen en curso primero.</p>`;
+ const frs=franchises();
+ if(!form)form={name:randName(),genre:S.gen[0],theme:S.thm[0],plat:plats()[0].n,size:0,seq:null};
+ const prev=form.seq?S.games.find(x=>x.id===form.seq):null;if(prev){form.genre=prev.genre;form.theme=prev.theme}
+ const pl=PLATS.find(p=>p.n===form.plat&&plats().includes(p))||plats()[0];form.plat=pl.n;const sz=SIZES[form.size],cost=sz.cost+pl.lic,g=genre(form.genre);
+ const keys=KEYS.map((k,i)=>[k,g[2][i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>LAB[x[0]]);const dk=S.disc[form.genre+'|'+form.theme];
+ const tr=S.trend;
+ return head('Nuevo juego')+(frs.length?`<h3>Tipo</h3><div class="chips"><button class="chip${!form.seq?' on':''}" data-seq="">Original</button>${frs.map(f=>`<button class="chip${form.seq===f.id?' on':''}" data-seq="${f.id}">Secuela de ${esc(f.name)} <small>${f.total}/40</small></button>`).join('')}</div>${prev?`<p class="note">Secuela de un juego con ${prev.total}/40: ${prev.total>=28?'los fans la esperan con ansias.':prev.total>=20?'tiene una base de fans moderada.':'la franquicia no tiene buena fama.'} Arranca con hype extra.</p>`:''}`:'')+
+ `<h3>Nombre</h3><div class="flex"><input type="text" id="gName" maxlength="40" value="${esc(form.name)}" aria-label="Nombre del juego"><button class="mini" data-act="rname">Al azar</button></div>
+ <h3>Género</h3><div class="chips">${S.gen.map(n=>`<button class="chip${n===form.genre?' on':''}" data-f="genre" data-v="${esc(n)}" ${prev&&n!==form.genre?'disabled':''}>${n}${tr&&tr.up===n?' <small>moda</small>':''}</button>`).join('')}</div><p class="note">En ${form.genre} pesa más: ${keys.join(' y ')}.${tr?` Tendencia: ${tr.up} arriba, ${tr.down} abajo.`:''}</p>
+ <h3>Tema</h3><div class="chips">${S.thm.map(n=>`<button class="chip${n===form.theme?' on':''}" data-f="theme" data-v="${esc(n)}" ${prev&&n!==form.theme?'disabled':''}>${n}</button>`).join('')}</div><p class="note">${dk!=null?`Ya probaste esta combinación: <span class="lv lv${dk}">${CLV[dk]}</span>.`:'Combinación nueva: no sabes cómo va a caer.'}</p>
+ <h3>Plataforma</h3><div class="chips">${plats().map(p=>`<button class="chip${p.n===form.plat?' on':''}" data-f="plat" data-v="${esc(p.n)}">${p.n} <small>${p.lic?$$(p.lic):'gratis'}</small></button>`).join('')}</div><p class="note">Mercado de ${pl.n}: ${'|'.repeat(Math.max(1,Math.round(market(pl)*3)))} · le va bien a ${pl.fav.join(', ')}.</p>
+ <h3>Tamaño</h3><div class="chips">${SIZES.map((s,i)=>{const ok=S.staff.length>=s.min&&S.office>=s.off;return `<button class="chip${i===form.size?' on':''}" data-f="size" data-v="${i}" ${ok?'':'disabled'}>${s.n} <small>${s.len} sem</small></button>`}).join('')}</div><p class="note">Mediano pide 3 personas; Grande, 5 y oficina; AAA, 8 y estudio.</p>
+ <div class="sum"><div class="row"><span>Desarrollo + licencia</span><b>${$$(cost)}</b></div><div class="row"><span>Tienes</span><b>${$$(S.money)}</b></div></div>
+ <button class="btn y" style="width:100%" data-act="start" ${S.money<cost?'disabled':''}>Empezar desarrollo</button>`}
+function stBox(p){return `<div class="sts">${['prog','dis','art','aud','vel'].map(k=>`<div><b>${p[k]}</b>${SK[k]}</div>`).join('')}</div>`}
+const trainCost=p=>Math.round((1000+1500*p.lvl)*(country().b.train||1));
+function sheetTeam(){const cap=OFFICES[S.office].cap;
+ return head(`Equipo ${S.staff.length}/${cap}`)+S.staff.map(p=>{const tc=trainCost(p);return `<div class="card${p.founder?' me':''}"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look,true)}"><div class="who2"><b>${esc(p.n)}${p.founder?' (tú)':''}</b><span class="note">${p.founder?'Fundador(a)':'Fuerte en '+SKL[p.sp]} · Nivel ${p.lvl} · ${p.sal?$$(p.sal)+'/mes':'sin sueldo'}</span></div></div>${stBox(p)}<p class="note">Capacitar (${$$(tc)}):</p><div class="chips">${['prog','dis','art','aud'].map(k=>`<button class="mini" data-train="${p.id}" data-k="${k}" ${S.money<tc?'disabled':''}>+${SK[k]}</button>`).join('')}${p.founder?'':`<button class="mini d" data-fire="${p.id}">${p.fireArm?'¿Seguro?':'Despedir'}</button>`}</div></div>`}).join('')
+ +`<h3>Candidatos este mes</h3>`+(S.staff.length>=cap?`<p class="note">No caben más escritorios. Múdate a algo más grande en Estudio.</p>`:'')+S.cands.map(p=>`<div class="card"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look,true)}"><div class="who2"><b>${esc(p.n)}</b><span class="note">Fuerte en ${SKL[p.sp]} · ${$$(p.sal)}/mes</span></div></div>${stBox(p)}<div class="acts"><button class="btn y" data-hire="${p.id}" ${S.staff.length>=cap||S.money<p.sal*2?'disabled':''}>Contratar · ${$$(p.sal*2)}</button></div></div>`).join('')}
+function sheetRes(){const lk=(arr,own,f)=>arr.filter(x=>!own.includes(x[0])).map(x=>`<button class="chip" data-unl="${f}" data-v="${esc(x[0])}" ${S.rp<x[1]?'disabled':''}>${x[0]} <small>${x[1]} ideas</small></button>`).join('')||'<span class="note">Todo desbloqueado.</span>';
+ return head(`Investigar · ${Math.floor(S.rp)} ideas`)+`<p class="note">Las ideas salen al desarrollar juegos y de los trabajos por encargo.</p><h3>Géneros</h3><div class="chips">${lk(GENRES,S.gen,'gen')}</div><h3>Temas</h3><div class="chips">${lk(THEMES,S.thm,'thm')}</div><h3>Mejoras</h3>`+UPS.map(u=>{const has=S.up[u.id],lock=u.yr&&year()<u.yr;return `<div class="card"><div class="row"><b>${u.n}</b><span>${has?'Listo':u.c+' ideas'}</span></div><div class="note">${u.d}</div>${has?'':`<button class="mini" data-upg="${u.id}" ${S.rp<u.c||lock?'disabled':''}>${lock?'Disponible en el año '+u.yr:'Investigar'}</button>`}</div>`}).join('')}
+function sheetCat(){const gs=S.games.slice().reverse();const d=Object.entries(S.disc);const frs=franchises().filter(f=>f.num>1);
+ return head(`Catálogo · ${S.games.length} juegos`)+(gs.length?gs.map(g=>`<div class="gl"><div class="row"><b>${esc(g.name)}${g.goty?'<span class="tr">GOTY</span>':g.awards?`<span class="tr">${g.awards} premio${g.awards>1?'s':''}</span>`:''}</b><b>${g.total}/40</b></div><div class="note">${g.genre} · ${g.theme} · ${g.plat} · Año ${g.y} · ${g.sc.join(' / ')}</div><div class="row"><span>${fmt(g.units)} uds${g.age<16?' (vendiendo)':''}</span><span>${$$(g.rev-g.cost)} de ganancia</span></div></div>`).join(''):'<p>Aún no lanzas nada. Tu primer juego te espera.</p>')
+ +(frs.length?`<h3>Franquicias</h3>${frs.map(f=>`<p class="note">${esc(f.name)} · ${f.num} entregas</p>`).join('')}`:'')
+ +`<h3>Vitrina de trofeos · ${S.trophies.length}</h3>`+(S.trophies.length?`<ul class="news">${S.trophies.slice().reverse().map(t=>`<li><b>${esc(t.cat)}</b> <small>· Año ${t.y}${t.game!=='—'?' · '+esc(t.game):''}</small></li>`).join('')}</ul>`:'<p class="note">Los premios se entregan al final de cada año.</p>')
+ +`<h3>Libreta de combinaciones</h3>`+(d.length?`<div class="chips">${d.map(([k,v])=>`<span class="chip">${esc(k.replace('|',' + '))} · <span class="lv lv${v}">${CLV[v]}</span></span>`).join('')}</div>`:'<p class="note">Aquí se anotan las combinaciones género + tema que ya probaste.</p>')}
+function sheetMkt(){const ch=chart();const rk=rankStudios();const tr=S.trend;
+ return head('Mercado')+(tr?`<div class="card"><div class="row"><span>De moda</span><b class="k-son">${tr.up}</b></div><div class="row"><span>A la baja</span><b class="k-bug">${tr.down}</b></div></div>`:'')
+ +`<h3>Top ventas de la semana</h3>`+(ch.length?`<table class="chart"><tbody>${ch.map((g,i)=>`<tr class="${g.me?'me':''}"><td>${i+1}</td><td>${esc(g.name)}<small>${esc(g.me?S.name:g.studio)} · ${g.genre} · ${g.total}/40</small></td><td>${fmt(g.lw)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">Todavía no hay juegos vendiendo.</p>')
+ +`<h3>Ranking de estudios (fans)</h3><table class="chart"><tbody>${rk.map((s,i)=>`<tr class="${s.me?'me':''}"><td>${i+1}</td><td>${esc(s.n)}<small>${country(s.c).n} · ${s.games} juegos</small></td><td>${fmt(s.fans)}</td></tr>`).join('')}</tbody></table>`
+ +`<h3>Noticias</h3><ul class="news">${S.news.slice(0,20).map(n=>`<li><small>${dateOf(n.w)} · </small>${esc(n.t)}</li>`).join('')}</ul>`}
+function sheetOff(){const o=OFFICES[S.office],nx=OFFICES[S.office+1];
+ return head(esc(S.name))+`<h3>Nombre del estudio</h3><div class="flex"><input type="text" id="sName" maxlength="28" value="${esc(S.name)}" aria-label="Nombre del estudio"><button class="mini" data-act="sname">Guardar</button></div>
+ <h3>Instalaciones</h3><div class="card"><div class="row"><b>${o.n}</b><span>${o.cap} escritorios</span></div><div class="note">Renta: ${o.rent?$$(o.rent)+'/mes':'nada, es el garage de tu casa'}</div>${nx?`<p>Siguiente: <b>${nx.n}</b>, ${nx.cap} escritorios, renta ${$$(nx.rent)}/mes.</p><button class="btn y" data-act="move" ${S.money<nx.cost?'disabled':''}>Mudarse · ${$$(nx.cost)}</button>`:'<p class="note">Ya tienes las mejores instalaciones de la industria.</p>'}</div>
+ <h3>${country().n}</h3><p class="note">${country().d}</p>
+ <h3>Números</h3><div class="card"><div class="row"><span>Juegos lanzados</span><b>${S.games.length}</b></div><div class="row"><span>Ventas totales</span><b>${$$(S.earned)}</b></div><div class="row"><span>Trofeos</span><b>${S.trophies.length}</b></div><div class="row"><span>Mejor calificación</span><b>${S.games.length?Math.max(...S.games.map(g=>g.total))+'/40':'—'}</b></div><div class="row"><span>Lugar en la industria</span><b>#${rankStudios().findIndex(x=>x.me)+1}</b></div></div>`}
+function sheetCon(){if(S.proj||S.con)return head('Trabajo por encargo')+'<p>Tu equipo está ocupado.</p>';
+ if(!offers){const pw=S.staff.reduce((a,s)=>a+(s.prog+s.dis+s.art+s.aud)/40,0)*(1+.1*(year()-1));offers=[3,5,8].map(len=>({n:pick(CN),len,pay:Math.round(pw*len*480/500)*500+1000,rp:Math.round(len*.8+S.staff.length)}))}
+ return head('Trabajo por encargo')+`<p class="note">Dinero seguro mientras no estás desarrollando. No suma fans.</p>`+offers.map((o,i)=>`<div class="card"><b>${o.n}</b><div class="note">${o.len} semanas · ${$$(o.pay)} · +${o.rp} ideas</div><button class="btn y" data-con="${i}">Aceptar</button></div>`).join('')}
+function saveCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function sheetMenu(){return head('Pausa')+`<div class="card"><b>${esc(S.name)}</b><div class="note">Ranura ${S.slot} · Año ${year()} · ${$$(S.money)} · ${S.games.length} juegos</div><div class="acts"><button class="btn y" data-act="save">Guardar partida</button></div><p class="note">${savedAt?'Guardado a las '+savedAt+'.':'También se guarda sola cada mes del juego.'}</p></div>
+ <div class="card"><b>Sonido</b><div class="acts"><button class="btn${CFG.music?' y':''}" data-act="tmus">Música: ${CFG.music?'sí':'no'}</button><button class="btn${CFG.sfx?' y':''}" data-act="tsfx">Efectos: ${CFG.sfx?'sí':'no'}</button></div></div>
+ <div class="card"><b>Pasar la partida a otro dispositivo</b><div class="note">Copia el código y pégalo en "Cargar partida" del otro celular.</div><div class="acts"><button class="btn" data-act="copy">Copiar código</button></div><textarea id="ioCode" rows="3" style="margin-top:8px;font:13px monospace" aria-label="Código de partida" readonly></textarea>${ioMsg?`<p class="note">${esc(ioMsg)}</p>`:''}</div>
+ <div class="acts"><button class="btn r" data-act="toTitle">Guardar y salir al título</button></div>`}
+function sheetOpts(){return head('Opciones')+`<div class="acts"><button class="btn${CFG.music?' y':''}" data-act="tmus">Música: ${CFG.music?'sí':'no'}</button><button class="btn${CFG.sfx?' y':''}" data-act="tsfx">Efectos: ${CFG.sfx?'sí':'no'}</button></div><p class="note">Tip: en tu celular, ábrelo desde el navegador y elige "Agregar a pantalla de inicio" para jugarlo como app.</p>`}
+function sheetCred(){return head('Créditos')+`<p class="ctr"><img src="img/g13.webp" alt="G13 Interactive" style="width:160px"></p><p class="ctr"><b>Insert Coin: Game Studio Tycoon</b><br>Un juego de G13 Interactive.</p><p class="note ctr">Dirección: Gael Santamaría · Arte y música generados con Artlist · Código con Claude</p>`}
+function sheetLoad(){const sl=slots();return head('Cargar partida')+sl.map(({n,s})=>`<div class="card"><div class="slot">${s&&s.v===2?`<img class="av" alt="" src="${SPR.url(s.staff[0].look,false)}">`:''}<div class="info"><b>Ranura ${n}</b><div class="note">${s&&s.v===2?`${esc(s.name)} · ${country(s.country).n} · Año ${Math.floor(s.w/48)+1} · ${$$(s.money)} · ${s.games.length} juegos${s.over?' · en bancarrota':''}`:'Vacía'}</div></div></div>${s&&s.v===2?`<div class="acts"><button class="btn y" data-load="${n}">Cargar</button><button class="mini d" data-del="${n}">${wizDel===n?'¿Borrar? Toca otra vez':'Borrar'}</button></div>`:''}</div>`).join('')
+ +`<h3>Cargar desde código</h3><textarea id="ioCode" rows="3" style="font:13px monospace" placeholder="Pega aquí un código de partida" aria-label="Código de partida"></textarea><div class="acts"><button class="btn" data-act="import">Cargar código</button></div>${ioMsg?`<p class="note">${esc(ioMsg)}</p>`:''}`}
+let wizDel=0;
+/* ---------- asistente de nueva partida ---------- */
+function newWiz(){const free=slots().find(x=>!x.s||x.s.v!==2);wiz={step:0,studio:'',country:'MX',founder:'',look:{skin:LOOK.skin[2],hair:LOOK.hair[0],shirt:LOOK.shirt[0],hs:0,acc:0,cap:'#e0483e'},spec:'dis',diff:1,slot:free?free.n:1,arm:false}}
+function sheetWiz(){const W=wiz,st=`<div class="steps">${[0,1,2,3].map(i=>`<i class="${i<=W.step?'on':''}"></i>`).join('')}</div>`;let h='';
+ if(W.step===0){const c=country(W.country);h=`<h3>Nombre del estudio</h3><input type="text" id="wStudio" maxlength="28" value="${esc(W.studio)}" placeholder="Ej. Pixel Garage" aria-label="Nombre del estudio"><h3>País del estudio</h3><div class="chips">${COUNTRIES.map(x=>`<button class="chip${x.id===W.country?' on':''}" data-w="country" data-v="${x.id}">${x.n}</button>`).join('')}</div><div class="card" style="margin-top:10px"><b>${c.n}</b><p class="note">${c.d}</p></div>`}
+ if(W.step===1){const L=W.look;const sw=(k,arr)=>`<div class="chips">${arr.map(v=>`<button class="sw${L[k]===v?' on':''}" style="background:${v}" data-l="${k}" data-v="${v}" aria-label="${v}"></button>`).join('')}</div>`;
+  h=`<img class="avbig" alt="Tu avatar" src="${SPR.url(L,true)}"><h3>Tu nombre</h3><input type="text" id="wFounder" maxlength="22" value="${esc(W.founder)}" placeholder="Ej. Gael" aria-label="Tu nombre"><h3>Piel</h3>${sw('skin',LOOK.skin)}<h3>Peinado</h3><div class="chips">${LOOK.hairStyle.map((n,i)=>`<button class="chip${L.hs===i?' on':''}" data-l="hs" data-v="${i}">${n}</button>`).join('')}</div><h3>Color de cabello</h3>${sw('hair',LOOK.hair)}<h3>Ropa</h3>${sw('shirt',LOOK.shirt)}<h3>Accesorio</h3><div class="chips">${LOOK.acc.map((n,i)=>`<button class="chip${L.acc===i?' on':''}" data-l="acc" data-v="${i}">${n}</button>`).join('')}</div>${L.acc===2?`<h3>Color de gorra</h3>${sw('cap',LOOK.shirt)}`:''}<div class="acts"><button class="btn" data-act="wrand">Al azar</button></div>`}
+ if(W.step===2){h=`<h3>Tu especialidad</h3><div class="chips">${Object.entries(SPEC).map(([k,v])=>`<button class="chip${W.spec===k?' on':''}" data-w="spec" data-v="${k}">${v.n}</button>`).join('')}</div>${stBox({...SPEC[W.spec].st,vel:50})}<h3>Dificultad</h3>${DIFF.map((d,i)=>`<button class="card" style="display:block;width:100%;text-align:left;${W.diff===i?'border-color:var(--acc)':''}" data-w="diff" data-v="${i}"><b>${d.n}</b> · ${$$(Math.round(d.m*country(W.country).m))} iniciales<div class="note">${d.d}</div></button>`).join('')}`}
+ if(W.step===3){h=`<h3>¿En qué ranura guardas?</h3>${slots().map(({n,s})=>`<button class="card" style="display:block;width:100%;text-align:left;${W.slot===n?'border-color:var(--acc)':''}" data-w="slot" data-v="${n}"><b>Ranura ${n}</b><div class="note">${s&&s.v===2?`Ocupada: ${esc(s.name)} · Año ${Math.floor(s.w/48)+1}. Se va a borrar.`:'Vacía'}</div></button>`).join('')}<div class="sum"><div class="row"><span>Estudio</span><b>${esc(W.studio||'Mi Estudio')}</b></div><div class="row"><span>País</span><b>${country(W.country).n}</b></div><div class="row"><span>Fundador</span><b>${esc(W.founder||'Fundador')}</b></div><div class="row"><span>Dificultad</span><b>${DIFF[W.diff].n}</b></div></div>`}
+ const titles=['Tu estudio','Tu avatar','Tu perfil','Guardar'];
+ return head(`Nueva partida · ${titles[W.step]}`)+st+h+`<div class="acts">${W.step?'<button class="btn" data-act="wback">Atrás</button>':''}${W.step<3?'<button class="btn y" data-act="wnext">Siguiente</button>':'<button class="btn y" data-act="wgo">¡Abrir el garage!</button>'}</div>`}
+function wizRead(){const a=$('#wStudio');if(a)wiz.studio=a.value.trim().slice(0,28);const b=$('#wFounder');if(b)wiz.founder=b.value.trim().slice(0,22)}
+
+/* ---------- pantallas ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id}
+function titleMenu(){const last=store.get('ic-last'),ls=last?store.get(slotKey(last)):null,ok=ls&&ls.v===2&&!ls.over;
+ $('#tmenu').innerHTML=`${ok?`<button class="y" data-act="cont">Continuar<small>${esc(ls.name)} · Año ${Math.floor(ls.w/48)+1}</small></button>`:''}<button class="${ok?'':'y'}" data-act="newgame">Nueva partida</button><button data-open="load">Cargar partida</button><button data-open="opts">Opciones</button><button data-open="cred">Créditos</button>`}
+function goTitle(){show('title');titleMenu();music(started?'title':null)}
+let started=false;
+function enterGame(){close(true);show('game');deskKey='';music('game');render();drawScene();if(S.over)gameOver()}
+let deskKey='';
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{audio();const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;if(!('spd' in d))sfx('click');
+ if('close' in d)return close();
+ if(d.spd!=null){S.speed=+d.spd;render();save();return}
+ if(d.open){if(d.open==='con')offers=null;if(d.open==='new')form=null;if(d.open==='menu'||d.open==='load')ioMsg='';wizDel=0;openSheet(d.open);if(d.open==='menu'){const ta=$('#ioCode');if(ta)ta.value=''}return}
+ if(d.seq!=null){form.seq=d.seq||null;const p=form.seq&&S.games.find(x=>x.id===form.seq);if(p){const base=(p.fr?S.games.find(x=>x.id===p.fr):p).name;form.name=base+' '+((p.num||1)+1);S.hype=Math.max(S.hype,0)}else form.name=randName();return drawSheet()}
+ if(d.f){const n=$('#gName');if(n)form.name=n.value;const prevT=form.theme;form[d.f]=d.f==='size'?+d.v:d.v;if(d.f==='theme'&&n&&n.value.includes(prevT)&&!form.seq)form.name=n.value.replace(prevT,d.v);return drawSheet()}
+ if(d.w){wizRead();wiz[d.w]=d.w==='diff'||d.w==='slot'?+d.v:d.v;return drawSheet()}
+ if(d.l){wizRead();wiz.look[d.l]=d.l==='hs'||d.l==='acc'?+d.v:d.v;return drawSheet()}
+ if(d.train){const p=S.staff.find(x=>x.id===d.train),c=trainCost(p);if(S.money<c)return;S.money-=c;p[d.k]=Math.min(99,p[d.k]+RI(4,8));p.lvl++;if(p.sal)p.sal=Math.round(p.sal*1.05/100)*100;log(`${p.founder?'Tomaste':p.n+' tomó'} un curso de ${SKL[d.k]}.`);render();return drawSheet()}
+ if(d.fire){const p=S.staff.find(x=>x.id===d.fire);if(!p.fireArm){p.fireArm=true;return drawSheet()}S.staff=S.staff.filter(x=>x!==p);log(`${p.n} dejó el estudio.`);render();drawScene();return drawSheet()}
+ if(d.hire){const p=S.cands.find(x=>x.id===d.hire);S.money-=p.sal*2;S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);log(`${p.n} se une al equipo.`);sfx('hire');render();drawScene();return drawSheet()}
+ if(d.unl){const arr=d.unl==='gen'?GENRES:THEMES,x=arr.find(a=>a[0]===d.v);if(S.rp<x[1])return;S.rp-=x[1];S[d.unl].push(x[0]);log(`Desbloqueaste ${x[0]}.`);render();return drawSheet()}
+ if(d.upg){const u=UPS.find(x=>x.id===d.upg);if(S.rp<u.c)return;S.rp-=u.c;S.up[u.id]=1;log(`Investigación lista: ${u.n}.`);render();return drawSheet()}
+ if(d.con!=null){const o=offers[+d.con];S.con={...o,wk:0};offers=null;log(`Aceptaste: ${o.n}.`);close();return}
+ if(d.expo){const x=S.expo,c=d.expo==='1'?x.c1:x.c2,f=Math.round(d.expo==='1'?x.base:x.base*3.2);S.money-=c;S.fans+=f;if(d.expo==='2')S.hype=Math.min(100,S.hype+20);log(`En la GameExpo ganaste ${fmt(f)} fans.`);sfx('coin');return close()}
+ if(d.load){if(loadSlot(+d.load))enterGame();return}
+ if(d.del){const n=+d.del;if(wizDel!==n){wizDel=n;return drawSheet()}store.del(slotKey(n));if(store.get('ic-last')===n)store.del('ic-last');wizDel=0;titleMenu();return drawSheet()}
+ const a=d.act;
+ if(a==='rname'){form.name=randName(form.theme);return drawSheet()}
+ if(a==='start'){const nm=($('#gName').value||'').trim()||randName(form.theme);const pl=PLATS.find(p=>p.n===form.plat),sz=SIZES[form.size],cost=sz.cost+pl.lic;if(S.money<cost)return;S.money-=cost;
+  const prev=form.seq&&S.games.find(x=>x.id===form.seq);S.proj={name:nm,genre:form.genre,theme:form.theme,plat:pl.n,size:form.size,len:sz.len,wk:0,pts:{div:0,cre:0,gra:0,son:0},bugs:0,cost,seq:prev?prev.id:null};
+  if(prev)S.hype=Math.max(S.hype,Math.round(prev.total*1.4));if(S.speed===0)S.speed=1;log(`Arrancó el desarrollo de "${nm}".`);form=null;close();return}
+ if(a==='ad'){const c=adCost();if(S.money<c)return;S.money-=c;S.hype=Math.min(100,S.hype+RI(12,20)*(S.up.mkt?1.4:1));log(`Lanzaste una campaña. Hype: ${Math.round(S.hype)}%.`);return render()}
+ if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||S.name;render();return drawSheet()}
+ if(a==='move'){const nx=OFFICES[S.office+1];if(S.money<nx.cost)return;S.money-=nx.cost;S.office++;log(`¡Te mudaste a ${nx.n.toLowerCase()}!`);news(`${S.name} se muda a nuevas instalaciones: ${nx.n}.`);sfx('good');render();drawScene();return drawSheet()}
+ if(a==='save'){const ok=save();const n=new Date();savedAt=ok?n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'):null;ioMsg=ok?'':'No se pudo guardar en este navegador.';log(ok?'Partida guardada.':'No se pudo guardar.');return drawSheet()}
+ if(a==='tmus'){CFG.music=!CFG.music;saveCfg();music(curMus||(screen==='game'?'game':'title'));return drawSheet()}
+ if(a==='tsfx'){CFG.sfx=!CFG.sfx;saveCfg();return drawSheet()}
+ if(a==='copy'){const c=saveCode(),ta=$('#ioCode');ta.value=c;ta.select();try{navigator.clipboard.writeText(c).then(()=>{ioMsg='Código copiado.';drawSheet();$('#ioCode').value=c},()=>{ioMsg='Selecciona el texto del cuadro y cópialo a mano.';drawSheet();$('#ioCode').value=c})}catch(err){ioMsg='Selecciona el texto del cuadro y cópialo a mano.'}return}
+ if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#ioCode').value.trim()))));if(o.v!==2||!o.staff)throw 0;const free=slots().find(x=>!x.s||x.s.v!==2);o.slot=free?free.n:o.slot||1;S=o;save();ioMsg='';enterGame();return}catch(err){ioMsg='Ese código no es válido.';return drawSheet()}}
+ if(a==='toTitle'){if(S&&!S.over)save();close(true);S=null;goTitle();return}
+ if(a==='cont'){const last=store.get('ic-last');if(last&&loadSlot(last))enterGame();return}
+ if(a==='newgame'){newWiz();openSheet('wiz');return}
+ if(a==='wnext'){wizRead();wiz.step++;$('#sheet').scrollTop=0;return drawSheet()}
+ if(a==='wback'){wizRead();wiz.step--;return drawSheet()}
+ if(a==='wrand'){const L=look();wiz.look=L;return drawSheet()}
+ if(a==='wgo'){wizRead();fresh(wiz);save();enterGame();openModal(`<div class="sh"><h2>¡Bienvenido!</h2></div><img class="avbig" alt="" src="${SPR.url(S.staff[0].look,true)}"><p>${esc(S.staff[0].n)}, tienes un garage en ${country().n}, una laptop y ${$$(S.money)}. La meta: convertir a <b>${esc(S.name)}</b> en el estudio más grande del mundo.</p><p class="note">Desarrolla juegos, contrata gente, investiga, gana premios y compite contra ${S.rivals.length} estudios rivales. Si pasas tres meses en números rojos, quiebras.</p><div class="acts"><button class="btn y" data-close>A trabajar</button></div>`);return}
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close();if(e.key===' '&&!modal&&screen==='game'&&e.target===document.body){e.preventDefault();S.speed=S.speed?0:1;render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&screen==='game')save();[$('#musTitle'),$('#musGame')].forEach(a=>a.pause())}else if(curMus)music(curMus)});
+$('#press').addEventListener('click',()=>{audio();started=true;$('#press').hidden=true;$('#tmenu').hidden=false;titleMenu();music('title');sfx('coin')});
+
+/* ---------- arranque ---------- */
+{const list=['logo','key','room0','room1','room2','room3'];let n=0;const t0=Date.now();
+ const done=()=>{const go=()=>{const b=$('#boot');b.classList.add('out');setTimeout(()=>{show('title')},500)};const wait=Math.max(0,2600-(Date.now()-t0));setTimeout(go,wait)};
+ list.forEach(k=>{const i=new Image();i.onload=i.onerror=()=>{n++;$('#loadBar').style.width=(n/list.length*100)+'%';$('#loadTxt').textContent=n<list.length?`Cargando… ${n}/${list.length}`:'Listo';if(n===list.length)done()};i.src='img/'+k+'.webp';IMG[k]=i})}
+setInterval(()=>{if(screen!=='game'||!S)return;frameT++;drawScene();if(modal||!S.speed||S.over)return;acc+=160;if(acc>=[0,1400,520][S.speed]){acc=0;week()}},160);
+window.__IC={get S(){return S},week,fresh,save};
+}
