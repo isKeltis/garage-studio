@@ -62,3 +62,47 @@ const LOOK={skin:['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a1e'],h
 const DIFF=[{n:'Relajado',m:90000,d:'Más dinero y rivales más lentos.'},{n:'Normal',m:45000,d:'La experiencia pensada.'},{n:'Hardcore',m:20000,d:'Poco dinero y rivales feroces.'}];
 const SPEC={prog:{n:'Programador(a)',st:{prog:34,dis:20,art:16,aud:16}},dis:{n:'Diseñador(a)',st:{prog:18,dis:36,art:18,aud:16}},art:{n:'Artista',st:{prog:16,dis:20,art:36,aud:16}},aud:{n:'Músico(a)',st:{prog:16,dis:22,art:16,aud:34}}};
 const AWARD_PRIZE={goty:120000,cat:40000};
+// ---- v3: decisiones, equipo, metas ----
+const FOCUS=[[['div','Mecánicas','Más Diversión'],['cre','Historia y mundo','Más Creatividad'],['bal','Balanceado','Reparte parejo']],
+ [['gra','Gráficos','Más Gráficos'],['son','Sonido','Más Sonido'],['div','Jugabilidad','Más Diversión'],['bal','Balanceado','Reparte parejo']],
+ [['bug','Cazar bugs','Elimina el doble de bugs, suma menos puntos'],['pol','Pulir detalles','Suma más puntos, quita menos bugs'],['bal','Balanceado','Un poco de todo']]];
+const PHASE_KEY=[['dis','Diseño'],['art','Arte'],['prog','Programación']];
+const RANKS=[[0,'Junior'],[300,'Semi senior'],[900,'Senior'],[2000,'Leyenda']];
+const ENGINE=[{n:'Motor propio v1',rp:60,c:50000,yr:3,d:'+8% a todo y 10% menos bugs'},{n:'Motor propio v2',rp:150,c:600000,yr:8,d:'+16% a todo y 20% menos bugs'},{n:'Motor propio v3',rp:300,c:6000000,yr:15,d:'+24% a todo y 30% menos bugs'}];
+const CONSOLE_TIERS=[{n:'Básica',c:25000000,p:1.6,d:'Barata de fabricar, mercado modesto.'},{n:'Potente',c:60000000,p:2.6,d:'Equilibrada, buen mercado.'},{n:'Bestia',c:150000000,p:3.8,d:'La más poderosa del mundo.'}];
+const COVERS={'Espacio':0,'Fantasía':1,'Fútbol':2,'Ninjas':3,'Zombis':4,'Lucha libre':5,'Piratas':6,'Cocina':7,'Robots':8,'Detectives':9,'Mascotas':10,'Dinosaurios':11,'Escuela':12,'Medieval':13,'Música':14,'Mitología mexicana':15,'Romance':16,'Ciudad':17,'Vaqueros':18,'Samuráis':19,'Superhéroes':20,'Cyberpunk':21};
+const GENRE_COL={'Acción':'#ff5a4e','Aventura':'#3aa65a','Puzzle':'#2fd4c4','Deportes':'#2f9be0','Plataformas':'#ffb020','RPG':'#7d3fa0','Simulación':'#8bc34a','Carreras':'#ef6c33','Lucha':'#e0483e','Ritmo':'#ff5fa8','Estrategia':'#5b6abf','Terror':'#3d3d46'};
+const ACH=[
+ {id:'first',n:'Hola, mundo',d:'Lanza tu primer juego.',f:S=>S.games.length>=1},
+ {id:'s30',n:'Aclamado',d:'Saca un juego con 30/40 o más.',f:S=>S.games.some(g=>g.total>=30)},
+ {id:'s36',n:'Obra maestra',d:'Saca un juego con 36/40 o más.',f:S=>S.games.some(g=>g.total>=36)},
+ {id:'s40',n:'Perfección',d:'Saca un juego con 40/40.',f:S=>S.games.some(g=>g.total>=40)},
+ {id:'m1',n:'Millonario',d:'Junta $1M.',f:S=>S.money>=1e6},
+ {id:'m100',n:'Imperio',d:'Junta $100M.',f:S=>S.money>=1e8},
+ {id:'team5',n:'Equipo',d:'Ten 5 personas en el estudio.',f:S=>S.staff.length>=5},
+ {id:'move',n:'Adiós garage',d:'Múdate a una oficina.',f:S=>S.office>=1},
+ {id:'hq',n:'Rascacielos',d:'Llega al corporativo.',f:S=>S.office>=3},
+ {id:'goty',n:'Juego del Año',d:'Gana el Juego del Año.',f:S=>S.games.some(g=>g.goty)},
+ {id:'tro10',n:'Vitrina llena',d:'Junta 10 trofeos.',f:S=>S.trophies.length>=10},
+ {id:'fr3',n:'Franquicia',d:'Saca la tercera entrega de una saga.',f:S=>S.games.some(g=>g.num>=3)},
+ {id:'fans1m',n:'Fenómeno',d:'Llega a 1M de fans.',f:S=>S.fans>=1e6},
+ {id:'aaa',n:'Triple A',d:'Lanza un juego AAA.',f:S=>S.games.some(g=>g.size==='AAA')},
+ {id:'combo5',n:'Alquimista',d:'Descubre 5 combinaciones excelentes.',f:S=>Object.values(S.disc).filter(v=>v===3).length>=5},
+ {id:'engine',n:'Tecnología propia',d:'Crea tu propio motor.',f:S=>S.engine>=1},
+ {id:'console',n:'Fabricante',d:'Lanza tu propia consola.',f:S=>!!S.console},
+ {id:'top1',n:'Número uno',d:'Pon un juego en el #1 de ventas.',f:S=>S.top1},
+ {id:'rank1',n:'La más grande',d:'Sé el estudio con más fans.',f:S=>S.rank1},
+ {id:'survive',n:'Sobreviviente',d:'Sal de dos meses en números rojos.',f:S=>S.survived}];
+const TIPS=[
+ {id:'t1',f:S=>!S.proj&&!S.con&&!S.games.length,t:'Toca <b>+ Juego</b> para crear tu primer juego. Empieza con uno <b>Pequeño</b>: es barato y lo puedes hacer tú solo.'},
+ {id:'t2',f:S=>S.proj&&!S.games.length,t:'Tu equipo trabaja solo: cada número que sale es un punto para el juego. Al empezar cada fase eliges el enfoque. Usa <b>&gt;&gt;</b> para adelantar el tiempo.'},
+ {id:'t3',f:S=>S.games.length===1,t:'Tu juego vende cada semana durante unos 4 meses. Revisa <b>Mercado</b> para ver el top de ventas y a tus rivales.'},
+ {id:'t4',f:S=>S.games.length>=1&&S.staff.length===1&&S.money>50000,t:'Ya puedes contratar. En <b>Equipo</b> hay candidatos nuevos cada mes; un buen equipo te deja hacer juegos más grandes.'},
+ {id:'t5',f:S=>S.rp>=20,t:'Juntaste <b>ideas</b>. Úsalas en <b>Ideas</b> para desbloquear géneros, temas y mejoras.'},
+ {id:'t6',f:S=>S.staff.some(p=>(p.en??100)<35),t:'Alguien de tu equipo está agotado y rinde menos. Mándalo de <b>vacaciones</b> desde Equipo o tocándolo en la oficina.'}];
+const MIDEV=[
+ {id:'loca',t:p=>`${p} propone una mecánica loca que nadie ha intentado.`,a:['Va, hagámoslo','Mejor no'],d:'Más creatividad, pero más bugs y una semana extra.'},
+ {id:'rehacer',t:p=>`${p} quiere rehacer los gráficos desde cero porque "se pueden ver mucho mejor".`,a:['Adelante','No hay tiempo'],d:'Muchos más gráficos, pero dos semanas extra.'},
+ {id:'crunch',t:()=>'Se acerca la fecha y el juego va justo. ¿Le piden horas extra al equipo?',a:['Horas extra','Ritmo normal'],d:'El equipo produce 30% más, pero se cansa el doble.'},
+ {id:'filtra',t:()=>'Se filtraron capturas del juego y la gente está hablando.',a:['Aprovechar','Desmentir'],d:'Aprovechar cuesta media campaña y sube mucho el hype.'},
+ {id:'revista',t:()=>'Una revista quiere una demo exclusiva para su portada.',a:['Hacer la demo','Rechazar'],d:'Más hype, pero una semana extra de trabajo.'}];
