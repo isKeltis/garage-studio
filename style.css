@@ -178,3 +178,4 @@ input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:10px;bo
 .tro{width:30px;height:35px;display:block;margin:0 auto 4px;image-rendering:pixelated}
 .card .row .tro{display:inline-block;width:16px;height:19px;margin:0 6px -3px 0}
 .spd button{min-width:38px}
+.card.kel{border-color:var(--acc);background:linear-gradient(135deg,#ffd23f22,var(--pan) 45%);box-shadow:0 0 0 2px #ffd23f55,0 0 18px #ffd23f33}

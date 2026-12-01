@@ -58,7 +58,7 @@ const RIVALS=[
 const NA=['Súper','Mega','Turbo','Operación','Leyenda de','Crónicas de','Noche de','Pixel','Proyecto','El último','Furia de','Hiper','Neo','Reino de','Ecos de','Aventuras en'];
 const NB=['','',' X',' DX',': Origen',' Deluxe',' Extremo',' Total',' Zero',' Mundial'];
 const CN=['Port para otro estudio','Juego publicitario para una refresquera','Minijuego para un museo','Pruebas de QA externas','App educativa para una escuela','Animaciones para un comercial','Juego para una boda','Demo para una feria de tecnología','Advergame para una pizzería','Simulador para una aseguradora'];
-const LOOK={skin:['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a1e'],hair:['#1b1410','#4a2c17','#8b5a2b','#d6b04c','#e8e1d4','#c23b2b','#7d3fa0','#2f9be0','#3aa65a','#ff5fa8'],shirt:['#2f9be0','#ff5fa8','#3aa65a','#ffb020','#6a5acd','#ef6c33','#3d3d46','#e0483e','#f3f0ff','#2fd4c4'],hairStyle:['Corto','Largo','Chongo','Mohicano','Rapado','Afro','Coletas'],acc:['Nada','Lentes','Gorra','Audífonos','Barba','Bigote']};
+const LOOK={skin:['#ffdbac','#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a1e'],hair:['#1b1410','#4a2c17','#8b5a2b','#d6b04c','#e8e1d4','#c23b2b','#7d3fa0','#2f9be0','#3aa65a','#ff5fa8'],shirt:['#2f9be0','#ff5fa8','#3aa65a','#ffb020','#6a5acd','#ef6c33','#3d3d46','#e0483e','#f3f0ff','#2fd4c4'],hairStyle:['Corto','Largo','Chongo','Mohicano','Rapado','Afro','Coletas','Rizado'],acc:['Nada','Lentes','Gorra','Audífonos','Barba','Bigote','Lentes transparentes']};
 const DIFF=[{n:'Relajado',m:90000,d:'Más dinero y rivales más lentos.'},{n:'Normal',m:45000,d:'La experiencia pensada.'},{n:'Hardcore',m:20000,d:'Poco dinero y rivales feroces.'}];
 const SPEC={prog:{n:'Programador(a)',st:{prog:34,dis:20,art:16,aud:16}},dis:{n:'Diseñador(a)',st:{prog:18,dis:36,art:18,aud:16}},art:{n:'Artista',st:{prog:16,dis:20,art:36,aud:16}},aud:{n:'Músico(a)',st:{prog:16,dis:22,art:16,aud:34}}};
 const AWARD_PRIZE={goty:120000,cat:40000};
@@ -106,3 +106,11 @@ const MIDEV=[
  {id:'crunch',t:()=>'Se acerca la fecha y el juego va justo. ¿Le piden horas extra al equipo?',a:['Horas extra','Ritmo normal'],d:'El equipo produce 30% más, pero se cansa el doble.'},
  {id:'filtra',t:()=>'Se filtraron capturas del juego y la gente está hablando.',a:['Aprovechar','Desmentir'],d:'Aprovechar cuesta media campaña y sube mucho el hype.'},
  {id:'revista',t:()=>'Una revista quiere una demo exclusiva para su portada.',a:['Hacer la demo','Rechazar'],d:'Más hype, pero una semana extra de trabajo.'}];
+
+// ---- Easter egg: Kéltis ----
+const KEL_G='Musical narrativo',KEL_T='Kéltis',EXCL=[KEL_G,KEL_T];
+GENRES.push([KEL_G,999,[1,1.5,.8,1.7]]);THEMES.push([KEL_T,999]);
+Object.assign(CB,{'Musical narrativo|Kéltis':3,'Musical narrativo|Música':3,'Musical narrativo|Romance':2,'Musical narrativo|Fantasía':2,'Ritmo|Kéltis':3,'Aventura|Kéltis':2,'Terror|Kéltis':0});
+COVERS[KEL_T]=22;GENRE_COL[KEL_G]='#ffd23f';
+ACH.push({id:'keltis',n:'El easter egg',d:'Contrata a Kéltis.',f:S=>S.staff.some(p=>p.kel)});
+TIPS.push({id:'tk',f:S=>S.staff.some(p=>p.kel),t:'¡Kéltis está en tu equipo! Mientras se quede, puedes hacer juegos del género <b>Musical narrativo</b> y con el tema <b>Kéltis</b>. Juntos son una combinación excelente.'});

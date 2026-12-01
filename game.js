@@ -37,10 +37,15 @@ const country=id=>COUNTRIES.find(c=>c.id===(id||S.country))||COUNTRIES[0];
 function market(p){const y=year();if(p.own){const age=y-p.from;return p.peak*Math.min(1,(age+1)/3)*(p.to-y<1?.6:1)}if(p.n==='PC')return Math.min(2.6,.8+.09*y);if(p.n==='Celular')return Math.min(4,1+.25*(y-10));const age=y-p.from;return p.peak*Math.min(1,(age+1)/2)*(p.to-y<2?.55:1)}
 function mult(k){const u=S.up,cb=country().b;let m=cb[k]||1;if(k==='gra'){if(u.m2d)m*=1.15;if(u.m3d)m*=1.3}if(k==='son'&&u.aud)m*=1.2;if(k==='cre'&&u.junta)m*=1.2;if(k==='div'&&u.fun)m*=1.2;if(k==='out'){if(u.agil)m*=1.1;m*=cb.vel||1}if(k==='bug'&&u.qa)m*=.6;if(k==='out')m*=1+.08*(S.engine||0);if(k==='bug')m*=1-.1*(S.engine||0);return m}
 function comboOf(g,t){const k=g+'|'+t;if(CB[k]!=null)return CB[k];let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))>>>0;const v=h%100;return v<18?0:v<55?1:v<87?2:3}
-const look=()=>({skin:pick(LOOK.skin),hair:pick(LOOK.hair),shirt:pick(LOOK.shirt),hs:RI(0,6),acc:Math.random()<.55?0:RI(1,5),cap:pick(LOOK.shirt)});
+const look=()=>({skin:pick(LOOK.skin),hair:pick(LOOK.hair),shirt:pick(LOOK.shirt),hs:RI(0,7),acc:Math.random()<.55?0:RI(1,6),cap:pick(LOOK.shirt)});
+const hasK=()=>S.staff.some(p=>p.kel);
+const genList=()=>hasK()?[...S.gen,KEL_G]:S.gen, thmList=()=>hasK()?[...S.thm,KEL_T]:S.thm;
+const GPOOL=()=>GENRES.filter(g=>!EXCL.includes(g[0])), TPOOL=()=>THEMES.filter(t=>!EXCL.includes(t[0]));
+function keltis(){const b=Math.min(99,60+year()*1.5);return {id:'keltis',n:'Kéltis',kel:true,prog:Math.round(b),dis:Math.min(99,Math.round(b+18)),art:Math.min(99,Math.round(b+10)),aud:Math.min(99,Math.round(b+24)),vel:Math.min(99,Math.round(b+8)),lvl:5,sp:'aud',sal:Math.round((5000+year()*400)/100)*100,look:{skin:'#b97a50',hair:'#15100c',shirt:'#2b3350',hs:7,acc:6,mst:1,blz:1},en:100,xp:0,xpt:2000,vac:0}}
+const isG13=n=>/^\s*g\s*-?13\s*$/i.test(n||'');
 function personName(){const pool=NAMES[Math.random()<.7?country().nm:pick(Object.keys(NAMES))];return pick(pool[0])+' '+pick(pool[1])}
 function person(q){const p={id:uid(),n:personName(),lvl:1,look:look(),en:100,xp:0,xpt:0,vac:0};['prog','dis','art','aud'].forEach(k=>p[k]=clamp(Math.round(q+R(-16,14)),5,99));const sp=pick(['prog','dis','art','aud']);p[sp]=clamp(p[sp]+RI(10,22),5,99);p.sp=sp;p.vel=clamp(Math.round(q+R(-15,15)),10,99);const a=(p.prog+p.dis+p.art+p.aud)/4;p.sal=Math.round((1200+a*a*1.4)/100)*100;return p}
-function cands(){const q=20+year()*2.5+Math.log10(S.fans+10)*3;S.cands=[0,1,2,3].map(()=>person(q+R(-6,8)))}
+function cands(){const q=20+year()*2.5+Math.log10(S.fans+10)*3;S.cands=[0,1,2,3].map(()=>person(q+R(-6,8)));if(!hasK()&&(isG13(S.name)||(year()>=3&&Math.random()<.06))){S.cands.unshift(keltis());if(!S.kelSeen){S.kelSeen=1;news('Se rumora que Kéltis, una leyenda de la industria, está buscando estudio.')}toast('¡Kéltis apareció entre los candidatos!')}}
 function news(t){S.news.unshift({w:S.w,t});if(S.news.length>40)S.news.length=40}
 function log(t){S.log=t;const k=$('#tick');if(k)k.textContent=t}
 const dateOf=w=>`A${Math.floor(w/48)+1} M${Math.floor(w%48/4)+1}`;
@@ -127,7 +132,7 @@ function applyEv(yes){const P=S.proj;if(!P)return;const T=P.evT||100,sz=SIZES[P.
   if(P.evId==='filtra'){const c=Math.round(adCost()*.5);if(S.money>=c){S.money-=c;S.hype=Math.min(100,S.hype+25);t='Aprovechaste la filtración: el hype se disparó.'}else{S.hype=Math.min(100,S.hype+10);t='No alcanzó para campaña, pero algo de hype quedó.'}}
   if(P.evId==='revista'){S.hype=Math.min(100,S.hype+15);P.len+=1;t='La demo salió en portada.'}}
  log(t)}
-function poach(){const c=S.staff.filter(p=>!p.founder).sort((a,b)=>avgSt(b)-avgSt(a))[0];if(!c||avgSt(c)<40||Math.random()<.4)return;const ri=RI(0,S.rivals.length-1);S.poach={id:c.id,rv:ri,raise:Math.max(500,Math.round(c.sal*.35/100)*100)};
+function poach(){const c=S.staff.filter(p=>!p.founder&&!p.kel).sort((a,b)=>avgSt(b)-avgSt(a))[0];if(!c||avgSt(c)<40||Math.random()<.4)return;const ri=RI(0,S.rivals.length-1);S.poach={id:c.id,rv:ri,raise:Math.max(500,Math.round(c.sal*.35/100)*100)};
  openModal(`<div class="sh"><h2>Te quieren robar talento</h2></div><div class="flex"><img class="av" src="${SPR.url(c.look)}" alt=""><p><b>${esc(S.rivals[ri].n)}</b> le ofreció trabajo a <b>${esc(c.n)}</b>. Para que se quede tienes que subirle el sueldo ${$$(S.poach.raise)} al mes.</p></div><div class="acts"><button class="btn y" data-poach="1">Igualar la oferta</button><button class="btn" data-poach="0">Dejarlo ir</button></div>`,true)}
 function conTick(){const C=S.con;C.wk++;S.staff.forEach((s,i)=>bubble(i,'+trabajo','cash'));if(C.wk>=C.len){S.money+=C.pay;S.rp+=C.rp;sfx('coin');log(`Entregaste "${C.n}": +${$$(C.pay)} y +${C.rp} ideas.`);S.con=null}}
 const fanBase=f=>1200+3*Math.pow(Math.max(0,f),.8);
@@ -137,12 +142,12 @@ function salesTick(){let wu=0;const fb=country().b.fans||1;
  S.games.forEach(g=>{g.lw=0;if(g.age>=16)return;const u=Math.round(g.plan*DEC[g.age]/DS);g.units+=u;g.lw=u;(g.hist=g.hist||[]).push(u);g.rev+=u*12;S.money+=u*12;S.earned+=u*12;S.yrev+=u*12;S.fans+=u*(g.total>=30?.04:g.total>=22?.025:.01)*fb*fanGain(S.fans);g.age++;wu+=u});
  S.rgames.forEach(g=>{g.lw=0;if(g.age>=16)return;const u=Math.round(g.plan*DEC[g.age]/DS);g.units+=u;g.lw=u;g.rev+=u*12;if(S.console&&g.plat===S.console.n){S.money+=u*3;S.console.roy=(S.console.roy||0)+u*3}const r=S.rivals[g.rv];if(r){r.rev+=u*12;r.yrev+=u*12;r.fans+=u*(g.total>=30?.035:g.total>=22?.02:.008)*fanGain(r.fans)}g.age++});
  S.weekUnits=wu;const c0=chart()[0];if(c0&&c0.me&&!S.top1){S.top1=true;news(`"${c0.name}" llegó al #1 de ventas.`)}}
-function gameName(t){return pick(NA)+' '+(t||pick(THEMES)[0])+pick(NB)}
+function gameName(t){return pick(NA)+' '+(t||pick(TPOOL())[0])+pick(NB)}
 function rivalTick(){S.rivals.forEach((r,ri)=>{
  if(r.dev){if(--r.dev.left<=0)rivalRelease(r,ri);return}
  if(Math.random()<.045)r.dev={left:RI(12,32)}});}
 function rivalRelease(r,ri){r.dev=null;r.sk=Math.min(.97,r.sk+R(.004,.02));const y=year();
- const gn=Math.random()<.7?pick(r.g):pick(GENRES)[0],th=pick(THEMES)[0];let pl=pick(plats());if(S.console&&year()<=S.console.to&&Math.random()<.3)pl=S.console;
+ const gn=Math.random()<.7?pick(r.g):pick(GPOOL())[0],th=pick(TPOOL())[0];let pl=pick(plats());if(S.console&&year()<=S.console.to&&Math.random()<.3)pl=S.console;
  const last=S.rgames.filter(g=>g.rv===ri).slice(-1)[0];let name,fr=null,num=1;
  if(last&&last.total>=28&&Math.random()<.35){fr=last.fr||last.id;num=(last.num||1)+1;name=(last.base||last.name)+' '+num}else name=gameName(th);
  const avg=clamp(1.9+r.sk*9+[-2,-.6,.4,1][comboOf(gn,th)]*.6+R(-1.7,1.5),1,10);
@@ -169,7 +174,7 @@ function randomEvent(){const g=S.games.filter(x=>x.age<16).slice(-1)[0];const E=
  ()=>{if(!g)return null;g.plan=Math.round(g.plan*.88);return `Circula una copia pirata de "${g.name}": las ventas bajan un poco.`},
  ()=>{const p=pick(S.staff);p[p.sp]=Math.min(99,p[p.sp]+3);return `${p.founder?'Tuviste':p.n+' tuvo'} una racha de inspiración: +3 en ${SK[p.sp]}.`}];
  const t=pick(E)();if(t){log(t);news(t)}}
-function yearStart(){const y=year();const all=GENRES.map(g=>g[0]);const up=pick(all);let down=pick(all);while(down===up)down=pick(all);S.trend={up,down,y};
+function yearStart(){const y=year();const all=GPOOL().map(g=>g[0]);const up=pick(all);let down=pick(all);while(down===up)down=pick(all);S.trend={up,down,y};
  news(`Tendencia del año ${y}: ${up} está de moda; ${down} va a la baja.`);
  PLATS.filter(p=>p.from===y&&y>1).forEach(p=>news(`Sale a la venta la consola ${p.n}.`));PLATS.filter(p=>p.to===y-1).forEach(p=>news(`${p.n} deja de fabricarse.`));
  if(S.console&&S.console.to===y-1)news(`Tu consola ${S.console.n} sale del mercado.`);
@@ -198,7 +203,8 @@ function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=findPlat(
  const c=comboOf(P.genre,P.theme);const last=S.games[S.games.length-1];let rep=0,notes=[];
  const prev=P.seq?S.games.find(x=>x.id===P.seq):null;
  if(!prev&&last&&last.genre===P.genre){rep=last.theme===P.theme?1.2:.3;if(rep>1)notes.push('La crítica siente que repetiste la fórmula.')}
- let seqMod=0;if(prev){const avgPrev=prev.total/4;if(S.w-prev.w<48){seqMod-=.6;notes.push('Secuela apresurada: salió muy pronto.')}}
+ let seqMod=0;const kel=hasK();if(kel){seqMod+=.3;notes.push('¿Alguien más vio a Kéltis en los créditos? Los fans ya están buscando el cameo.')}if(P.genre===KEL_G&&P.theme===KEL_T){seqMod+=1;notes.push('La crítica se rinde: Musical narrativo + Kéltis es una obra de autor.')}
+ if(prev){const avgPrev=prev.total/4;if(S.w-prev.w<48){seqMod-=.6;notes.push('Secuela apresurada: salió muy pronto.')}}
  const base=10*(1-Math.exp(-1.25*r))+[-2,-.5,.5,1.3][c]+(pl.fav.includes(P.genre)?.4:0)-Math.min(3,P.bugs/(target*.04))-rep+seqMod;
  let score=clamp(base,1,10);if(prev&&score<prev.total/4-1){score=clamp(score-.4,1,10);notes.push('No supera a la entrega anterior.')}
  const sc=CRITICS.map(()=>clamp(Math.round(score+R(-1.2,1.2)),1,10)),total=sc.reduce((a,b)=>a+b),avg=total/4;
@@ -207,7 +213,7 @@ function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=findPlat(
  let comp=1,rivals=[];S.rgames.filter(x=>x.genre===P.genre&&S.w-x.w<=6&&x.total>=total).forEach(x=>{comp*=.86;rivals.push(x)});comp=Math.max(.55,comp);
  const tr=S.trend&&S.trend.up===P.genre?1.25:S.trend&&S.trend.down===P.genre?.8:1;
  const fame=prev?1+Math.max(-.3,(prev.total/40-.5)*1.6):1;
- const plan=fanBase(S.fans)*sz.m*market(pl)*(pl.own?1.2:1)*(pl.fav.includes(P.genre)?1.25:1)*Math.pow(avg/10,3)*4.5*(1+S.hype/100)*(local?1.15:1)*comp*tr*fame*(S.up.online?1.15:1);
+ const plan=fanBase(S.fans)*sz.m*market(pl)*(pl.own?1.2:1)*(pl.fav.includes(P.genre)?1.25:1)*Math.pow(avg/10,3)*4.5*(1+S.hype/100)*(local?1.15:1)*comp*tr*fame*(S.up.online?1.15:1)*(kel?1.08:1);
  const G={id:uid(),name:P.name,genre:P.genre,theme:P.theme,plat:P.plat,size:sz.n,y:year(),w:S.w,sc,total,sub,plan:Math.round(plan),units:0,rev:0,age:0,cost:P.cost,combo:c,bugs:P.bugs,hist:[],fr:prev?(prev.fr||prev.id):null,num:prev?(prev.num||1)+1:1,me:true};
  S.games.push(G);S.disc[P.genre+'|'+P.theme]=c;S.proj=null;S.hype=0;
  if(rivals.length)notes.push(`Compite contra "${rivals[0].name}" de ${rivals[0].studio}.`);
@@ -251,28 +257,29 @@ function sheetNew(){if(S.proj||S.con)return head('Nuevo juego')+`<p>Tu equipo es
  const frs=franchises();
  if(!form)form={name:randName(S.thm[0]),genre:S.gen[0],theme:S.thm[0],plat:plats()[0].n,size:0,seq:null};
  const prev=form.seq?S.games.find(x=>x.id===form.seq):null;if(prev){form.genre=prev.genre;form.theme=prev.theme}
+ if(!genList().includes(form.genre))form.genre=S.gen[0];if(!thmList().includes(form.theme))form.theme=S.thm[0];
  const pl=plats().find(p=>p.n===form.plat)||plats()[0];form.plat=pl.n;const sz=SIZES[form.size],cost=sz.cost+pl.lic,g=genre(form.genre);
  const keys=KEYS.map((k,i)=>[k,g[2][i]]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>LAB[x[0]]);const dk=S.disc[form.genre+'|'+form.theme];
  const tr=S.trend;
  return head('Nuevo juego')+(frs.length?`<h3>Tipo</h3><div class="chips"><button class="chip${!form.seq?' on':''}" data-seq="">Original</button>${frs.map(f=>`<button class="chip${form.seq===f.id?' on':''}" data-seq="${f.id}">Secuela de ${esc(f.name)} <small>${f.total}/40</small></button>`).join('')}</div>${prev?`<p class="note">Secuela de un juego con ${prev.total}/40: ${prev.total>=28?'los fans la esperan con ansias.':prev.total>=20?'tiene una base de fans moderada.':'la franquicia no tiene buena fama.'} Arranca con hype extra.</p>`:''}`:'')+
  `<h3>Nombre</h3><div class="flex"><input type="text" id="gName" maxlength="40" value="${esc(form.name)}" aria-label="Nombre del juego"><button class="mini" data-act="rname">Al azar</button></div>
- <h3>Género</h3><div class="chips">${S.gen.map(n=>`<button class="chip${n===form.genre?' on':''}" data-f="genre" data-v="${esc(n)}" ${prev&&n!==form.genre?'disabled':''}>${n}${tr&&tr.up===n?' <small>moda</small>':''}</button>`).join('')}</div><p class="note">En ${form.genre} pesa más: ${keys.join(' y ')}.${tr?` Tendencia: ${tr.up} arriba, ${tr.down} abajo.`:''}</p>
- <h3>Tema</h3><div class="chips">${S.thm.map(n=>`<button class="chip${n===form.theme?' on':''}" data-f="theme" data-v="${esc(n)}" ${prev&&n!==form.theme?'disabled':''}>${n}</button>`).join('')}</div><p class="note">${dk!=null?`Ya probaste esta combinación: <span class="lv lv${dk}">${CLV[dk]}</span>.`:'Combinación nueva: no sabes cómo va a caer.'}</p>
+ <h3>Género</h3><div class="chips">${genList().map(n=>`<button class="chip${n===form.genre?' on':''}" data-f="genre" data-v="${esc(n)}" ${prev&&n!==form.genre?'disabled':''}>${n}${tr&&tr.up===n?' <small>moda</small>':''}</button>`).join('')}</div><p class="note">En ${form.genre} pesa más: ${keys.join(' y ')}.${tr?` Tendencia: ${tr.up} arriba, ${tr.down} abajo.`:''}</p>
+ <h3>Tema</h3><div class="chips">${thmList().map(n=>`<button class="chip${n===form.theme?' on':''}" data-f="theme" data-v="${esc(n)}" ${prev&&n!==form.theme?'disabled':''}>${n}</button>`).join('')}</div><p class="note">${dk!=null?`Ya probaste esta combinación: <span class="lv lv${dk}">${CLV[dk]}</span>.`:'Combinación nueva: no sabes cómo va a caer.'}</p>
  <h3>Plataforma</h3><div class="chips">${plats().map(p=>`<button class="chip${p.n===form.plat?' on':''}" data-f="plat" data-v="${esc(p.n)}">${esc(p.n)} <small>${p.own?'tuya':p.lic?$$(p.lic):'gratis'}</small></button>`).join('')}</div><p class="note">Mercado de ${pl.n}: ${'|'.repeat(Math.max(1,Math.round(market(pl)*3)))} · le va bien a ${pl.fav.join(', ')}.</p>
  <h3>Tamaño</h3><div class="chips">${SIZES.map((s,i)=>{const ok=S.staff.length>=s.min&&S.office>=s.off;return `<button class="chip${i===form.size?' on':''}" data-f="size" data-v="${i}" ${ok?'':'disabled'}>${s.n} <small>${s.len} sem</small></button>`}).join('')}</div><p class="note">Mediano pide 3 personas; Grande, 5 y oficina; AAA, 8 y estudio.</p>
  <div class="sum"><div class="row"><span>Desarrollo + licencia</span><b>${$$(cost)}</b></div><div class="row"><span>Tienes</span><b>${$$(S.money)}</b></div></div>
  <button class="btn y" style="width:100%" data-act="start" ${S.money<cost?'disabled':''}>Empezar desarrollo</button>`}
 function stBox(p){return `<div class="sts">${['prog','dis','art','aud','vel'].map(k=>`<div><b>${p[k]}</b>${SK[k]}</div>`).join('')}</div>`}
 const trainCost=p=>Math.round((1000+1500*p.lvl)*(country().b.train||1));
-function personCard(p){const tc=trainCost(p),en=Math.round(p.en);return `<div class="card${p.founder?' me':''}"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look)}"><div class="who2"><b>${esc(p.n)}${p.founder?' (tú)':''}</b><span class="note">${rankOf(p)} · ${p.founder?'Fundador(a)':'Fuerte en '+SKL[p.sp]} · ${p.sal?$$(p.sal)+'/mes':'sin sueldo'}</span></div></div>${stBox(p)}
+function personCard(p){const tc=trainCost(p),en=Math.round(p.en);return `<div class="card${p.founder?' me':''}${p.kel?' kel':''}"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look)}"><div class="who2"><b>${esc(p.n)}${p.founder?' (tú)':''}</b><span class="note">${rankOf(p)} · ${p.founder?'Fundador(a)':'Fuerte en '+SKL[p.sp]} · ${p.sal?$$(p.sal)+'/mes':'sin sueldo'}</span></div></div>${stBox(p)}
  <div class="row" style="margin-top:8px"><span class="note">Energía ${p.vac?'· de vacaciones '+p.vac+' sem':''}</span><b class="${en<35?'k-bug':en<65?'k-div':'k-son'}">${en}%</b></div><div class="bar thin"><i style="width:${en}%;background:${en<35?'var(--cor)':en<65?'var(--div)':'var(--son)'}"></i></div>
  <div class="row"><span class="note">Experiencia</span><span class="note">${p.xp||0}/100</span></div><div class="bar thin"><i style="width:${p.xp||0}%"></i></div>
  <p class="note">Capacitar (${$$(tc)}):</p><div class="chips">${['prog','dis','art','aud'].map(k=>`<button class="mini" data-train="${p.id}" data-k="${k}" ${S.money<tc?'disabled':''}>+${SK[k]}</button>`).join('')}<button class="mini" data-vac="${p.id}" ${p.vac||p.en>90?'disabled':''}>Vacaciones (2 sem)</button>${p.founder?'':`<button class="mini d" data-fire="${p.id}">${p.fireArm?'¿Seguro?':'Despedir'}</button>`}</div></div>`}
 function sheetTeam(){const cap=OFFICES[S.office].cap;
  return head(`Equipo ${S.staff.length}/${cap}`)+`<p class="note">Tip: también puedes tocar a cualquiera en la oficina para ver su ficha.</p>`+S.staff.map(personCard).join('')
- +`<h3>Candidatos este mes</h3>`+(S.staff.length>=cap?`<p class="note">No caben más escritorios. Múdate a algo más grande en Estudio.</p>`:'')+S.cands.map(p=>`<div class="card"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look)}"><div class="who2"><b>${esc(p.n)}</b><span class="note">Fuerte en ${SKL[p.sp]} · ${$$(p.sal)}/mes</span></div></div>${stBox(p)}<div class="acts"><button class="btn y" data-hire="${p.id}" ${S.staff.length>=cap||S.money<p.sal*2?'disabled':''}>Contratar · ${$$(p.sal*2)}</button></div></div>`).join('')}
+ +`<h3>Candidatos este mes</h3>`+(S.staff.length>=cap?`<p class="note">No caben más escritorios. Múdate a algo más grande en Estudio.</p>`:'')+S.cands.map(p=>`<div class="card${p.kel?' kel':''}"><div class="topr"><img class="av" alt="" src="${SPR.url(p.look)}"><div class="who2"><b>${esc(p.n)}${p.kel?' <span class="tr">Leyenda</span>':''}</b><span class="note">${p.kel?'Easter egg · desbloquea un género y un tema exclusivos':'Fuerte en '+SKL[p.sp]} · ${$$(p.sal)}/mes</span></div></div>${stBox(p)}<div class="acts"><button class="btn y" data-hire="${p.id}" ${S.staff.length>=cap||S.money<p.sal*2?'disabled':''}>Contratar · ${$$(p.sal*2)}</button></div></div>`).join('')}
 function sheetPerson(){const p=S.staff.find(x=>x.id===personId);if(!p)return head('Equipo')+'<p>Esa persona ya no trabaja aquí.</p>';return head(esc(p.founder?'Tú':p.n))+`<img class="avbig" alt="" src="${SPR.url(p.look)}">`+personCard(p)}
-function sheetRes(){const lk=(arr,own,f)=>arr.filter(x=>!own.includes(x[0])).map(x=>`<button class="chip" data-unl="${f}" data-v="${esc(x[0])}" ${S.rp<x[1]?'disabled':''}>${x[0]} <small>${x[1]} ideas</small></button>`).join('')||'<span class="note">Todo desbloqueado.</span>';
+function sheetRes(){const lk=(arr,own,f)=>arr.filter(x=>!own.includes(x[0])&&!EXCL.includes(x[0])).map(x=>`<button class="chip" data-unl="${f}" data-v="${esc(x[0])}" ${S.rp<x[1]?'disabled':''}>${x[0]} <small>${x[1]} ideas</small></button>`).join('')||'<span class="note">Todo desbloqueado.</span>';
  const E=ENGINE[S.engine||0];return head(`Investigar · ${Math.floor(S.rp)} ideas`)+`<p class="note">Las ideas salen al desarrollar juegos y de los trabajos por encargo.</p><h3>Motor propio</h3>${E?`<div class="card"><div class="row"><b>${E.n}</b><span>${E.rp} ideas + ${$$(E.c)}</span></div><div class="note">${E.d}. ${year()<E.yr?'Disponible desde el año '+E.yr+'.':''}</div><button class="mini" data-eng="1" ${S.rp<E.rp||S.money<E.c||year()<E.yr?'disabled':''}>Desarrollar</button></div>`:`<p class="note">Tu motor está al máximo: +24% a todo.</p>`}<h3>Géneros</h3><div class="chips">${lk(GENRES,S.gen,'gen')}</div><h3>Temas</h3><div class="chips">${lk(THEMES,S.thm,'thm')}</div><h3>Mejoras</h3>`+UPS.map(u=>{const has=S.up[u.id],lock=u.yr&&year()<u.yr;return `<div class="card"><div class="row"><b>${u.n}</b><span>${has?'Listo':u.c+' ideas'}</span></div><div class="note">${u.d}</div>${has?'':`<button class="mini" data-upg="${u.id}" ${S.rp<u.c||lock?'disabled':''}>${lock?'Disponible en el año '+u.yr:'Investigar'}</button>`}</div>`}).join('')}
 function coverHTML(g,cls){const i=COVERS[g.theme]??0,col=GENRE_COL[g.genre]||'#2f9be0';return `<div class="cover ${cls||''}" style="--gc:${col}"><img src="img/covers/c${i}.webp" alt=""><span class="ct">${esc(g.name)}</span><span class="cg">${esc(g.genre)}</span><span class="cp">${esc(g.plat)}</span>${g.total>=34||g.goty?'<span class="cs">★</span>':''}</div>`}
 function bars(h){if(!h||!h.length)return '';const m=Math.max(...h,1),n=Math.max(h.length,16);return `<svg class="spark" viewBox="0 0 ${n*6} 30" preserveAspectRatio="none" aria-label="Ventas por semana">${h.map((v,i)=>`<rect x="${i*6}" y="${(30-v/m*28).toFixed(1)}" width="4" height="${(v/m*28+1).toFixed(1)}"/>`).join('')}</svg>`}
@@ -346,7 +353,7 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
  if(d.l){wizRead();wiz.look[d.l]=d.l==='hs'||d.l==='acc'?+d.v:d.v;return drawSheet()}
  if(d.train){const p=S.staff.find(x=>x.id===d.train),c=trainCost(p);if(S.money<c)return;S.money-=c;p[d.k]=Math.min(99,p[d.k]+RI(4,8));p.lvl++;if(p.sal)p.sal=Math.round(p.sal*1.05/100)*100;log(`${p.founder?'Tomaste':p.n+' tomó'} un curso de ${SKL[d.k]}.`);render();return drawSheet()}
  if(d.fire){const p=S.staff.find(x=>x.id===d.fire);if(!p.fireArm){p.fireArm=true;return drawSheet()}S.staff=S.staff.filter(x=>x!==p);log(`${p.n} dejó el estudio.`);render();drawScene();return drawSheet()}
- if(d.hire){const p=S.cands.find(x=>x.id===d.hire);S.money-=p.sal*2;S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);log(`${p.n} se une al equipo.`);sfx('hire');render();drawScene();return drawSheet()}
+ if(d.hire){const p=S.cands.find(x=>x.id===d.hire);S.money-=p.sal*2;S.staff.push(p);S.cands=S.cands.filter(x=>x!==p);log(`${p.n} se une al equipo.`);sfx(p.kel?'award':'hire');if(p.kel){news(`¡Kéltis se une a ${S.name}!`);checkAch()}render();drawScene();return drawSheet()}
  if(d.unl){const arr=d.unl==='gen'?GENRES:THEMES,x=arr.find(a=>a[0]===d.v);if(S.rp<x[1])return;S.rp-=x[1];S[d.unl].push(x[0]);log(`Desbloqueaste ${x[0]}.`);render();return drawSheet()}
  if(d.upg){const u=UPS.find(x=>x.id===d.upg);if(S.rp<u.c)return;S.rp-=u.c;S.up[u.id]=1;log(`Investigación lista: ${u.n}.`);render();return drawSheet()}
  if(d.con!=null){const o=offers[+d.con];S.con={...o,wk:0};offers=null;log(`Aceptaste: ${o.n}.`);close();return}
@@ -372,7 +379,7 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
   const prev=form.seq&&S.games.find(x=>x.id===form.seq);S.proj={name:nm,genre:form.genre,theme:form.theme,plat:pl.n,size:form.size,len:sz.len,wk:0,pts:{div:0,cre:0,gra:0,son:0},bugs:0,cost,seq:prev?prev.id:null,focus:[],lead:[],phSet:0};
   if(prev)S.hype=Math.max(S.hype,Math.round(prev.total*1.4));if(S.speed===0)S.speed=1;log(`Arrancó el desarrollo de "${nm}".`);form=null;close();openPhase(0);return}
  if(a==='ad'){const c=adCost();if(S.money<c)return;S.money-=c;S.hype=Math.min(100,S.hype+RI(12,20)*(S.up.mkt?1.4:1));log(`Lanzaste una campaña. Hype: ${Math.round(S.hype)}%.`);return render()}
- if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||S.name;render();return drawSheet()}
+ if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||S.name;if(isG13(S.name)&&!hasK()&&!S.cands.some(p=>p.kel)){S.cands.unshift(keltis());toast('Código secreto: Kéltis te está esperando en Equipo')}render();return drawSheet()}
  if(a==='move'){const nx=OFFICES[S.office+1];if(S.money<nx.cost)return;S.money-=nx.cost;S.office++;music('game');checkAch();log(`¡Te mudaste a ${nx.n.toLowerCase()}!`);news(`${S.name} se muda a nuevas instalaciones: ${nx.n}.`);sfx('good');render();drawScene();return drawSheet()}
  if(a==='save'){const ok=save();const n=new Date();savedAt=ok?n.getHours()+':'+String(n.getMinutes()).padStart(2,'0'):null;ioMsg=ok?'':'No se pudo guardar en este navegador.';log(ok?'Partida guardada.':'No se pudo guardar.');return drawSheet()}
  if(a==='tmus'){CFG.music=!CFG.music;saveCfg();music(curMus||(screen==='game'?'game':'title'));return drawSheet()}
