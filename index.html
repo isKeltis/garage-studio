@@ -126,6 +126,7 @@ input[type=text]{width:100%;font:inherit;font-size:17px;padding:10px;border:2px 
 <div class="shell">
   <div class="brand"><b id="stName">Garage Studio</b>
     <div class="spd" role="group" aria-label="Velocidad">
+      <button data-open="menu" aria-label="Menú de partida" style="padding:0 10px">MENÚ</button>
       <button data-spd="0" aria-label="Pausa">II</button><button data-spd="1" aria-label="Normal">&gt;</button><button data-spd="2" aria-label="Rápido">&gt;&gt;</button>
     </div>
   </div>
@@ -288,7 +289,7 @@ function close(){if($('#ov').dataset.lock)return;if(sheetKind==='modal'&&Q.lengt
 const head=t=>`<div class="sh"><h2>${t}</h2><button class="x" data-close aria-label="Cerrar">X</button></div>`;
 function openSheet(k){sheetKind=k;modal=true;$('#ov').dataset.lock='';$('#ov').classList.add('on');drawSheet()}
 function drawSheet(){const k=sheetKind,sc=$('#sheet').scrollTop;let h='';
- if(k==='new')h=sheetNew();else if(k==='team')h=sheetTeam();else if(k==='res')h=sheetRes();else if(k==='cat')h=sheetCat();else if(k==='off')h=sheetOff();else if(k==='con')h=sheetCon();
+ if(k==='new')h=sheetNew();else if(k==='team')h=sheetTeam();else if(k==='res')h=sheetRes();else if(k==='cat')h=sheetCat();else if(k==='off')h=sheetOff();else if(k==='con')h=sheetCon();else if(k==='menu')h=sheetMenu();
  $('#sheet').innerHTML=h;$('#sheet').scrollTop=sc}
 function randName(t){return pick(NA)+' '+(t||pick(S.thm))+pick(NB)}
 function sheetNew(){if(S.proj||S.con)return head('Nuevo juego')+`<p>Tu equipo está ocupado. Termina lo que tienen en curso primero.</p>`;
@@ -314,7 +315,12 @@ function sheetOff(){const o=OFFICES[S.office],nx=OFFICES[S.office+1];
  return head(esc(S.name))+`<h3>Nombre del estudio</h3><div class="flex"><input type="text" id="sName" maxlength="28" value="${esc(S.name)}" aria-label="Nombre del estudio"><button class="mini" data-act="sname">Guardar</button></div>
  <h3>Instalaciones</h3><div class="card"><div class="row"><b>${o.n}</b><span>${o.cap} escritorios</span></div><div class="note">Renta: ${o.rent?$$(o.rent)+'/mes':'nada, es el garage de tu casa'}</div>${nx?`<p>Siguiente: <b>${nx.n}</b>, ${nx.cap} escritorios, renta ${$$(nx.rent)}/mes.</p><button class="btn y" data-act="move" ${S.money<nx.cost?'disabled':''}>Mudarse · ${$$(nx.cost)}</button>`:'<p class="note">Ya tienes el estudio más grande.</p>'}</div>
  <h3>Números</h3><div class="card"><div class="row"><span>Juegos lanzados</span><b>${S.games.length}</b></div><div class="row"><span>Ventas totales</span><b>${$$(S.earned)}</b></div><div class="row"><span>Premios GOTY</span><b>${S.games.filter(g=>g.goty).length}</b></div><div class="row"><span>Mejor calificación</span><b>${S.games.length?Math.max(...S.games.map(g=>g.total))+'/40':'—'}</b></div></div>
- <h3>Partida</h3><p class="note">Se guarda sola en este navegador.</p><button class="mini d" data-act="${S.resetArm?'reset':'resetArm'}">${S.resetArm?'Sí, borrar todo':'Borrar partida y empezar de cero'}</button>`}
+`}
+let savedAt=null,ioMsg='';
+function saveCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
+function sheetMenu(){return head('Partida')+`<div class="card"><b>${esc(S.name)}</b><div class="note">Año ${year()} · ${$$(S.money)} · ${S.games.length} juegos</div><div class="acts"><button class="btn y" data-act="save">Guardar partida</button></div><p class="note">${savedAt?'Guardado a las '+savedAt+'.':'También se guarda sola cada mes del juego.'}</p></div>
+ <div class="card"><b>Nueva partida</b><div class="note">Borra la partida actual de este navegador y empiezas desde el garage.</div><div class="acts"><button class="btn ${S.resetArm?'y':'g'}" data-act="${S.resetArm?'reset':'resetArm'}">${S.resetArm?'Sí, borrar y empezar de cero':'Empezar nueva partida'}</button>${S.resetArm?'<button class="btn g" data-act="resetNo">Cancelar</button>':''}</div></div>
+ <div class="card"><b>Pasar la partida a otro dispositivo</b><div class="note">Copia el código aquí y pégalo en el otro celular o navegador.</div><div class="acts"><button class="btn g" data-act="copy">Copiar código</button></div><textarea id="ioCode" rows="3" style="width:100%;font:14px monospace;border:2px solid var(--ink);border-radius:8px;padding:8px;margin-top:8px" placeholder="Pega aquí un código para cargar esa partida" aria-label="Código de partida"></textarea><div class="acts"><button class="btn g" data-act="import">Cargar código</button></div>${ioMsg?`<p class="note">${esc(ioMsg)}</p>`:''}</div>`}
 const CN=['Port para otro estudio','Juego publicitario para una refresquera','Minijuego para un museo','Pruebas de QA externas','App educativa para una escuela','Animaciones para un comercial','Juego para una boda','Demo para una feria de tecnología'];
 function sheetCon(){if(S.proj||S.con)return head('Trabajo por encargo')+'<p>Tu equipo está ocupado.</p>';
  if(!offers){const pw=S.staff.reduce((a,s)=>a+(s.prog+s.dis+s.art+s.aud)/40,0)*(1+.1*(year()-1));offers=[3,5,8].map(len=>({n:pick(CN),len,pay:Math.round(pw*len*480/500)*500+1000,rp:Math.round(len*.8+S.staff.length)}))}
@@ -324,7 +330,7 @@ function sheetCon(){if(S.proj||S.con)return head('Trabajo por encargo')+'<p>Tu e
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
  if('close' in d)return close();
  if(d.spd!=null){S.speed=+d.spd;render();save();return}
- if(d.open){if(d.open==='con')offers=null;if(d.open==='new')form=null;openSheet(d.open);return}
+ if(d.open){if(d.open==='menu'){ioMsg='';S.resetArm=false}if(d.open==='con')offers=null;if(d.open==='new')form=null;openSheet(d.open);return}
  if(d.f){const n=$('#gName');if(n)form.name=n.value;const prevT=form.theme;form[d.f]=d.f==='size'?+d.v:d.v;if(d.f==='theme'&&n&&n.value.includes(prevT))form.name=n.value.replace(prevT,d.v);return drawSheet()}
  if(d.train){const p=S.staff.find(x=>x.id===d.train),c=1000+1500*p.lvl;if(S.money<c)return;S.money-=c;p[d.k]=Math.min(99,p[d.k]+RI(4,8));p.lvl++;if(p.sal)p.sal=Math.round(p.sal*1.05/100)*100;log(`${p.founder?'Tomaste':p.n+' tomó'} un curso de ${SK[d.k]}.`);render();return drawSheet()}
  if(d.fire){const p=S.staff.find(x=>x.id===d.fire);if(!p.fireArm){p.fireArm=true;return drawSheet()}S.staff=S.staff.filter(x=>x!==p);log(`${p.n} dejó el estudio.`);render();return drawSheet()}
@@ -340,6 +346,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||
  if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||'Garage Studio';render();return drawSheet()}
  if(a==='move'){const nx=OFFICES[S.office+1];if(S.money<nx.cost)return;S.money-=nx.cost;S.office++;log(`¡Te mudaste a ${nx.n.toLowerCase()}!`);render();return drawSheet()}
  if(a==='resetArm'){S.resetArm=true;return drawSheet()}
+ if(a==='resetNo'){S.resetArm=false;return drawSheet()}
+ if(a==='save'){save();const n=new Date();savedAt=n.getHours()+':'+String(n.getMinutes()).padStart(2,'0');log('Partida guardada.');return drawSheet()}
+ if(a==='copy'){const c=saveCode();const ta=$('#ioCode');ta.value=c;ta.select();try{navigator.clipboard.writeText(c).then(()=>{ioMsg='Código copiado.';drawSheet()},()=>{ioMsg='Selecciona el texto del cuadro y cópialo a mano.';drawSheet();$('#ioCode').value=c})}catch(e){ioMsg='Selecciona el texto del cuadro y cópialo a mano.'}return}
+ if(a==='import'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#ioCode').value.trim()))));if(o.v!==1||!o.staff)throw 0;S=o;S.resetArm=false;deskKey='';save();ioMsg='';log('Partida cargada.');close();return}catch(e){ioMsg='Ese código no es válido.';return drawSheet()}}
  if(a==='reset'){fresh(S.name);deskKey='';$('#ov').dataset.lock='';close();intro();return}
  if(a==='begin'){S.name=($('#iName').value||'').trim().slice(0,28)||'Garage Studio';$('#ov').dataset.lock='';close();return}
 });
