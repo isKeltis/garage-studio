@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Audiowide&family=Cinzel+Decorative:wght@700&family=Russo+One&family=Shojumaru&family=Creepster&family=Bangers&family=Pirata+One&family=Lobster&family=Special+Elite&family=Fredoka:wght@600&family=Luckiest+Guy&family=Monoton&family=Rye&family=Orbitron:wght@700&family=Racing+Sans+One&family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -42,13 +42,14 @@
       <button data-spd="0" aria-label="Pausa">II</button><button data-spd="1" aria-label="Normal">&gt;</button><button data-spd="2" aria-label="Rápido">&gt;&gt;</button><button data-spd="3" aria-label="Muy rápido">&gt;&gt;&gt;</button><button data-open="menu" aria-label="Menú">≡</button>
     </div>
   </header>
+  <div class="cal" id="cal"><span id="calTxt"></span><span class="pips" id="calPips"></span><span class="yr" id="calYear" aria-hidden="true"></span><div class="tbar"><i id="tfill"></i></div></div>
   <div class="hud">
     <div><small>Dinero</small><span id="hMoney">$0</span></div>
     <div><small>Fans</small><span id="hFans">0</span></div>
     <div><small>Ideas</small><span id="hRp">0</span></div>
-    <div><small>Trofeos</small><span id="hTro">0</span></div>
+    <button data-open="ach" class="hudb"><small>Logros</small><span id="hTro">0</span></button>
   </div>
-  <div class="scene" id="scene"><canvas id="cv" width="1400" height="1050"></canvas><div id="bubs"></div></div>
+  <div class="scene" id="scene"><div class="cam" id="cam"><canvas id="cv" width="1400" height="1050"></canvas><div id="bubs"></div></div><button class="decdone" data-act="decdone">✔ Listo</button><div class="zoom"><button data-zm="1" aria-label="Acercar">+</button><button data-zm="-1" aria-label="Alejar">−</button></div></div>
   <div class="tick" id="tick"></div>
   <div class="stat" id="stat"></div>
   <nav class="pad">

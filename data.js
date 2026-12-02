@@ -7,17 +7,27 @@ const GENRES=[['Acción',0,[1.3,.8,1.2,.7]],['Aventura',0,[1,1.3,1,.7]],['Puzzle
 const THEMES=[['Espacio',0],['Fantasía',0],['Fútbol',0],['Ninjas',0],['Zombis',0],['Lucha libre',15],['Piratas',15],['Cocina',15],['Robots',15],['Detectives',20],['Mascotas',20],['Dinosaurios',20],['Escuela',25],['Medieval',25],['Música',25],['Mitología mexicana',30],['Romance',30],['Ciudad',30],['Vaqueros',30],['Samuráis',35],['Superhéroes',35],['Cyberpunk',40]];
 const PLATS=[
  {n:'PC',from:1,to:99,lic:0,peak:0,fav:['Estrategia','Simulación','RPG']},
- {n:'Kairo 8',from:1,to:7,lic:4000,peak:1.4,fav:['Plataformas','Acción','Deportes']},
- {n:'Pockito',from:3,to:11,lic:8000,peak:1.3,fav:['Puzzle','RPG','Ritmo']},
- {n:'Vórtex 16',from:5,to:12,lic:15000,peak:1.8,fav:['Lucha','Plataformas','RPG']},
- {n:'Nova Station',from:8,to:16,lic:30000,peak:2.4,fav:['Carreras','Acción','Terror']},
- {n:'Celular',from:10,to:99,lic:2000,peak:0,fav:['Puzzle','Ritmo','Simulación']},
- {n:'Vórtex 64',from:11,to:18,lic:40000,peak:2.6,fav:['Plataformas','Carreras','Aventura']},
- {n:'Nova Station 2',from:14,to:22,lic:60000,peak:3.2,fav:['Deportes','Lucha','Acción']},
- {n:'Pockito Advance',from:16,to:24,lic:45000,peak:2.4,fav:['RPG','Puzzle','Plataformas']},
- {n:'Nube X',from:19,to:99,lic:80000,peak:3.8,fav:['RPG','Estrategia','Aventura']},
- {n:'Vórtex Switch',from:23,to:99,lic:70000,peak:3.6,fav:['Plataformas','Ritmo','Aventura']}];
-const SIZES=[{n:'Pequeño',len:10,cost:2000,t:45,m:1,min:1,off:0,bug:1},{n:'Mediano',len:18,cost:15000,t:170,m:2.2,min:3,off:0,bug:1},{n:'Grande',len:28,cost:90000,t:520,m:4,min:5,off:1,bug:2},{n:'AAA',len:40,cost:500000,t:1400,m:7,min:8,off:2,bug:3}];
+ {n:'Famicón',from:1,to:8,lic:20000,peak:1.4,fav:['Plataformas','Acción','Deportes']},
+ {n:'Mega Driva',from:3,to:10,lic:30000,peak:1.3,fav:['Acción','Deportes','Carreras']},
+ {n:'Game Boyo',from:3,to:12,lic:15000,peak:1.3,fav:['Puzzle','RPG','Plataformas']},
+ {n:'Super Famicón',from:5,to:12,lic:50000,peak:1.8,fav:['RPG','Plataformas','Lucha']},
+ {n:'PlayStación',from:7,to:14,lic:80000,peak:2.4,fav:['Carreras','Acción','Terror']},
+ {n:'Ninvento 64',from:8,to:14,lic:70000,peak:2,fav:['Plataformas','Carreras','Aventura']},
+ {n:'Celular',from:10,to:99,lic:5000,peak:0,fav:['Puzzle','Ritmo','Simulación']},
+ {n:'PlayStación 2',from:12,to:20,lic:150000,peak:3.2,fav:['Deportes','Lucha','Acción']},
+ {n:'Xcaja',from:13,to:19,lic:120000,peak:2.2,fav:['Acción','Carreras','Estrategia']},
+ {n:'Game Boyo Advance',from:13,to:20,lic:60000,peak:2.2,fav:['RPG','Puzzle','Plataformas']},
+ {n:'Ninvento DSi',from:15,to:22,lic:90000,peak:2.6,fav:['Puzzle','Simulación','RPG']},
+ {n:'Wee',from:16,to:23,lic:150000,peak:3.4,fav:['Deportes','Ritmo','Simulación']},
+ {n:'Xcaja 360',from:16,to:23,lic:220000,peak:3,fav:['Acción','Carreras','Deportes']},
+ {n:'PlayStación 3',from:17,to:24,lic:250000,peak:2.8,fav:['Acción','Aventura','RPG']},
+ {n:'PlayStación 4',from:22,to:29,lic:350000,peak:3.8,fav:['Aventura','Acción','RPG']},
+ {n:'Xcaja One',from:22,to:28,lic:300000,peak:2.6,fav:['Acción','Carreras','Deportes']},
+ {n:'Ninvento Swich',from:24,to:99,lic:300000,peak:3.8,fav:['Plataformas','Ritmo','Aventura']},
+ {n:'Steam Mazo',from:26,to:99,lic:150000,peak:2.2,fav:['Estrategia','RPG','Simulación']},
+ {n:'PlayStación 5',from:27,to:99,lic:500000,peak:4.2,fav:['Acción','Aventura','Deportes']},
+ {n:'Xcaja Series',from:27,to:99,lic:450000,peak:3.2,fav:['Acción','Carreras','Estrategia']}];
+const SIZES=[{n:'Pequeño',len:12,cost:4000,t:45,m:1,min:1,off:0,bug:1},{n:'Mediano',len:22,cost:35000,t:170,m:2.2,min:3,off:0,bug:1},{n:'Grande',len:34,cost:220000,t:520,m:4,min:5,off:1,bug:2},{n:'AAA',len:48,cost:1200000,t:1400,m:7,min:8,off:2,bug:3}];
 // oficinas: imagen, centro de la cuadrícula iso y escritorios (a,b) en unidades de (120px,60px)
 const OFFICES=[
  {n:'Garage',cap:4,rent:0,cost:0,c:[710,700],g:[2,2],s:236,k:1},
@@ -95,7 +105,7 @@ const ACH=[
  {id:'survive',n:'Sobreviviente',d:'Sal de dos meses en números rojos.',f:S=>S.survived}];
 const TIPS=[
  {id:'t1',f:S=>!S.proj&&!S.con&&!S.games.length,t:'Toca <b>+ Juego</b> para crear tu primer juego. Empieza con uno <b>Pequeño</b>: es barato y lo puedes hacer tú solo.'},
- {id:'t2',f:S=>S.proj&&!S.games.length,t:'Tu equipo trabaja solo: cada número que sale es un punto para el juego. Al empezar cada fase eliges el enfoque. Usa <b>&gt;&gt;</b> para adelantar el tiempo.'},
+ {id:'t2',f:S=>S.proj&&!S.games.length,t:'El desarrollo tiene 3 etapas. En cada una repartes el esfuerzo con las barras: cada género tiene su receta ideal y la vas descubriendo. En <b>Decisiones</b> puedes hacer playtest, ampliar, recortar o contratar ayuda.'},
  {id:'t3',f:S=>S.games.length===1,t:'Tu juego vende cada semana durante unos 4 meses. Revisa <b>Mercado</b> para ver el top de ventas y a tus rivales.'},
  {id:'t4',f:S=>S.games.length>=1&&S.staff.length===1&&S.money>50000,t:'Ya puedes contratar. En <b>Equipo</b> hay candidatos nuevos cada mes; un buen equipo te deja hacer juegos más grandes.'},
  {id:'t5',f:S=>S.rp>=20,t:'Juntaste <b>ideas</b>. Úsalas en <b>Ideas</b> para desbloquear géneros, temas y mejoras.'},
@@ -108,12 +118,12 @@ const MIDEV=[
  {id:'revista',t:()=>'Una revista quiere una demo exclusiva para su portada.',a:['Hacer la demo','Rechazar'],d:'Más hype, pero una semana extra de trabajo.'}];
 
 // ---- Easter egg: Kéltis ----
-const KEL_G='Musical narrativo',KEL_T='Kéltis',EXCL=[KEL_G,KEL_T];
+const KEL_G='Musical narrativo',KEL_T='Gira musical',EXCL=[KEL_G,KEL_T];
 GENRES.push([KEL_G,999,[1,1.5,.8,1.7]]);THEMES.push([KEL_T,999]);
-Object.assign(CB,{'Musical narrativo|Kéltis':3,'Musical narrativo|Música':3,'Musical narrativo|Romance':2,'Musical narrativo|Fantasía':2,'Ritmo|Kéltis':3,'Aventura|Kéltis':2,'Terror|Kéltis':0});
-COVERS[KEL_T]=22;GENRE_COL[KEL_G]='#ffd23f';
-ACH.push({id:'keltis',n:'El easter egg',d:'Contrata a Kéltis.',f:S=>S.staff.some(p=>p.kel)});
-TIPS.push({id:'tk',f:S=>S.staff.some(p=>p.kel),t:'¡Kéltis está en tu equipo! Mientras se quede, puedes hacer juegos del género <b>Musical narrativo</b> y con el tema <b>Kéltis</b>. Juntos son una combinación excelente.'});
+Object.assign(CB,{'Musical narrativo|Gira musical':3,'Musical narrativo|Música':3,'Musical narrativo|Romance':2,'Musical narrativo|Fantasía':2,'Ritmo|Gira musical':3,'Aventura|Gira musical':2,'Terror|Gira musical':0});
+COVERS[KEL_T]=22;COVERS['Kéltis']=22;GENRE_COL[KEL_G]='#ffd23f';
+ACH.push({id:'keltis',n:'La leyenda',d:'Gana 3 GOTY y contrata a Kéltis.',f:S=>S.staff.some(p=>p.kel)});
+TIPS.push({id:'tk',f:S=>S.staff.some(p=>p.kel),t:'¡Kéltis está en tu equipo! Mientras se quede, puedes hacer juegos del género <b>Musical narrativo</b> y con el tema <b>Gira musical</b>. Juntos son una combinación excelente.'});
 // ---- v4: marketing, post-lanzamiento, decoración, final del juego ----
 const MKT=[{id:'ads',n:'Anuncios',d:'+12 a 20% de hype. Se puede repetir.',k:1,h:[12,20],rep:1},
  {id:'trailer',n:'Tráiler',d:'+22 a 28% de hype. Desde la fase de Producción.',k:1.6,h:[22,28],ph:1},
@@ -127,7 +137,7 @@ const DECOR=[{id:'plant',n:'Planta monstera',c:3000,d:'+3% Creatividad'},
  {id:'vend',n:'Máquina de snacks',c:20000,d:'+3% velocidad de trabajo'},
  {id:'troph',n:'Vitrina de trofeos',c:60000,d:'+5% fans en cada juego'}];
 // dónde va cada decoración en cada oficina: [x, y base, ancho]
-const DECOR_POS=[[[84,592,120],[1200,640,140],[289,756,135],[1125,770,105],[996,443,110],[389,471,115]],[[78,643,114],[1253,559,133],[272,798,128],[1136,792,100],[973,475,104],[358,493,109]],[[75,592,103],[1288,498,120],[315,775,116],[1129,764,90],[1000,438,95],[384,455,99]],[[75,588,102],[1270,480,119],[254,742,115],[1131,761,89],[986,398,94],[387,423,98]]];
+const DECOR_POS=[[[72,628,120],[1200,640,140],[269,583,135],[1328,628,105],[996,443,110],[389,471,115]],[[78,643,114],[1253,559,133],[272,798,128],[1136,792,100],[973,475,104],[358,493,109]],[[75,592,103],[1288,498,120],[315,775,116],[1129,764,90],[1000,438,95],[384,455,99]],[[75,588,102],[1270,480,119],[254,742,115],[1131,761,89],[986,398,94],[387,423,98]]];
 const ESPORT_G=['Lucha','Deportes','Estrategia','Carreras','Acción'];
 ACH.push({id:'patch',n:'Parcheado',d:'Lanza un parche para uno de tus juegos.',f:S=>S.games.some(g=>g.patched)},
  {id:'dlc',n:'Más contenido',d:'Lanza una expansión.',f:S=>S.games.some(g=>g.dlc)},
@@ -136,3 +146,119 @@ ACH.push({id:'patch',n:'Parcheado',d:'Lanza un parche para uno de tus juegos.',f
  {id:'buy',n:'Adquisición',d:'Compra un estudio rival.',f:S=>S.rivals.some(r=>r.owned)},
  {id:'esport',n:'Espectáculo',d:'Crea una liga de esports.',f:S=>(S.leagues||[]).length>0},
  {id:'decor',n:'Decorador',d:'Compra toda la decoración.',f:S=>DECOR.every(d=>(S.decor||{})[d.id])});
+// ---- v5: nombres parodia, reseñas, desarrollo, tutorial ----
+RIVALS.length=0;RIVALS.push(
+ {n:'Ninvento',c:'JP',g:['Plataformas','Aventura'],sk:.6},{n:'Sany Interactive',c:'JP',g:['Acción','Carreras'],sk:.55},
+ {n:'Electronic Farts',c:'US',g:['Deportes','Carreras'],sk:.55},{n:'Rockstarr Games',c:'GB',g:['Acción','Aventura'],sk:.52},
+ {n:'Yubisoft',c:'FR',g:['Aventura','Acción'],sk:.48},{n:'Kapcom',c:'JP',g:['Lucha','Terror'],sk:.5},
+ {n:'CD Projekt Rojo',c:'PL',g:['RPG','Terror'],sk:.45},{n:'Square Inix',c:'JP',g:['RPG','Estrategia'],sk:.5},
+ {n:'Blizzarrd',c:'US',g:['Estrategia','RPG'],sk:.47},{n:'Konomi',c:'JP',g:['Deportes','Terror'],sk:.42},
+ {n:'Nexxon',c:'KR',g:['Estrategia','Ritmo'],sk:.4},{n:'Lienso Games',c:'MX',g:['Aventura','Lucha'],sk:.36});
+const RTITLES={'Acción':['Call of Doodie','Halo-Halo','God of Guerra','Metal Gear Sólido','Devil May Llorar','Bayonetita','Doom Eterno'],
+ 'Aventura':['La Leyenda de Selda','The Last of Nos','Tumba Raider','Uncharteado','Grand Theft Burro','Red Dead Revólver','Assassin\'s Credo'],
+ 'Puzzle':['Tetrix','Portál','Candy Crash','Lemmingos','Profesor Laytón','Puyo Puyazo'],
+ 'Deportes':['FIFO','Madín NFL','NBA 2Kilos','Tony Jok Pro Skater','Güi Sports','Rocket Liga'],
+ 'Plataformas':['Super Mairo Bros','Sonik Turbo','Crash Bandicuto','Celestia','Hollow Caballero','Cuphed','Kirbo'],
+ 'RPG':['Final Fantasma','Dragón Cuesta','Pokémán','Elden Anillo','The Bruja','Skyrimo','Persona Non Grata'],
+ 'Simulación':['Los Simios','Animal Crusin','Stardew Pueblo','Ciudades Horizonte','Minecrafteo','Goat Simulador'],
+ 'Carreras':['Mario Kartón','Gran Turismeo','Need for Spid','Forza Horizonte','Quemazón Paraíso'],
+ 'Lucha':['Street Fajador','Mortal Kombatazo','Tekkén','Smash Hermanos','King of Fajadores'],
+ 'Ritmo':['Guitar Héroe','Dance Dance Revolución','Beat Sablazo','Rock Banda','Just Bailar'],
+ 'Estrategia':['StarCrafteo','Age of Imperios','Civilizaciones','Clash Royal','League of Leyendos'],
+ 'Terror':['Resident Evilio','Silent Colina','Cinco Noches con Fredo','Dead Espacio','Bloodborno','Amnesia Total']};
+const RSUF=['',' 2',' 3',' 4',' IV',' Remix',' Ultra',' Origins',' Reloaded',' Wild'];
+// gente famosilla de la industria (parodia), con su especialidad
+const FAMOUS=[['Hideo Kojama','dis'],['Shigeru Miyamota','dis'],['Todd Howerd','dis'],['Tim Schafter','dis'],['Hidetaka Miyasaki','dis'],['Sid Meyer','dis'],['Will Wrigth','dis'],['Masahiro Sakuray','dis'],['Yoko Tarro','dis'],['Amy Henning','dis'],
+ ['John Carmak','prog'],['Satoru Iwatta','prog'],['Gabe Newel','prog'],['Jonathan Blo','prog'],['Markus Pérsson','prog'],
+ ['Yoshitaka Amanno','art'],['Akira Toriyama-ish','art'],['Ed Bun','art'],['Jade Raimundo','art'],['Yoji Shinkagua','art'],
+ ['Koji Kondoh','aud'],['Nobuo Uematzu','aud'],['Yoko Shimomurra','aud'],['Mick Gordón','aud'],['Lena Rain','aud'],['Toby Fax','aud'],['Darren Corb','aud']];
+CRITICS.length=0;CRITICS.push('IGM','GameSpotted','Famitzú','Polígono');
+// reseñas: frases por rango de calificación
+const REV={hi:['Una joya que vas a recordar por años.','Imprescindible. Así se hacen los videojuegos.','Pocas veces un juego se siente tan redondo.','Nos tuvo despiertos hasta las 4 a.m.'],
+ mid:['Cumple, divierte y no se complica.','Tiene momentos brillantes, aunque no todo está al mismo nivel.','Un buen rato garantizado.','Sólido, sin sorpresas.'],
+ lo:['Se nota la prisa.','Hay una buena idea enterrada bajo muchos problemas.','Difícil de recomendar a precio completo.','Ni los fans más fieles lo van a salvar.'],
+ sub:{div:['la jugabilidad engancha','es divertidísimo de jugar','el gameplay se siente plano'],cre:['el mundo tiene personalidad','la historia sorprende','la historia no despega'],gra:['se ve espectacular','el arte es precioso','visualmente se queda corto'],son:['la música es una chulada','el sonido envuelve','el audio pasa sin pena ni gloria']},
+ bug:['Los bugs arruinan la experiencia.','Ojo: llega con varios errores.'],combo:['La mezcla de género y tema es genial.','La combinación de género y tema no termina de cuajar.']};
+// decisiones durante el desarrollo
+const DEVACT=[{id:'test',n:'Playtest con jugadores',d:'Te dice cómo va el juego y quita 30% de los bugs. Una vez por fase.',c:.6,w:0},
+ {id:'more',n:'Ampliar contenido',d:'+2 semanas y +8% de calidad. Máximo 2 veces.',c:.8,w:2},
+ {id:'cut',n:'Recortar contenido',d:'−2 semanas y −8% de calidad. Útil si vas tarde o sin dinero.',c:0,w:-2},
+ {id:'free',n:'Contratar freelance',d:'Una persona extra trabaja 4 semanas en el juego.',c:1.2,w:0},
+ {id:'pizza',n:'Pizza para el equipo',d:'Todos recuperan 25% de energía.',c:.15,w:0},
+ {id:'crunch',n:'Horas extra',d:'Producción 30% más rápida, pero el equipo se cansa el doble. Se puede apagar.',c:0,w:0}];
+MIDEV.push(
+ {id:'tester',t:()=>'Los primeros testers dicen que el juego es "muy difícil".',a:['Bajar la dificultad','Así es el juego'],d:'Bajarla suma diversión pero le quita creatividad.'},
+ {id:'creep',t:p=>`${p} quiere meter un modo multijugador "rapidito".`,a:['Meterlo','Concentrarnos'],d:'Más diversión y más ventas, pero tres semanas extra y bugs.'},
+ {id:'rival',t:()=>'Un estudio rival anunció un juego muy parecido al tuyo.',a:['Adelantar el lanzamiento','Ignorarlo'],d:'Adelantar quita dos semanas pero baja la calidad.'},
+ {id:'musica',t:p=>`${p} compuso un tema principal que se te pega todo el día.`,a:['Usarlo de himno','Seguir con el plan'],d:'Más sonido y algo de hype, una semana extra.'});
+// tutorial: pestañas que se van abriendo
+const TABS=[{id:'new',n:'Juego',d:'Aquí creas tus juegos: eliges género, tema, plataforma y tamaño.'},
+ {id:'cat',n:'Catálogo',d:'Tus juegos lanzados, sus ventas, reseñas y premios. También puedes sacar parches, expansiones y remasters.',f:S=>S.games.length>=1},
+ {id:'mkt',n:'Mercado',d:'El top de ventas, las tendencias del año y tus rivales. Revísalo antes de elegir qué hacer.',f:S=>S.games.length>=1},
+ {id:'team',n:'Equipo',d:'Contrata gente, capacítala y mándala de vacaciones. Cada mes llegan candidatos nuevos, ¡a veces gente famosa!',f:S=>S.games.length>=2||S.money>60000},
+ {id:'res',n:'Ideas',d:'Gasta tus ideas en géneros, temas y mejoras para el estudio.',f:S=>S.rp>=15},
+ {id:'off',n:'Estudio',d:'Mudanzas, decoración, consola propia y todo lo grande del final del juego.',f:S=>S.games.length>=3||S.money>150000}];
+
+// ---- v5: desarrollo a fondo ----
+// 9 áreas en 3 fases (estilo Game Dev Tycoon). k = puntos que genera; st = stat que usa
+const AREAS=[[{id:'eng',n:'Motor',i:'⚙️',k:'gra',st:'prog'},{id:'gpl',n:'Jugabilidad',i:'🎮',k:'div',st:'dis'},{id:'sto',n:'Historia',i:'📖',k:'cre',st:'dis'}],
+ [{id:'dia',n:'Diálogos',i:'💬',k:'cre',st:'dis'},{id:'lvl',n:'Diseño de niveles',i:'🗺️',k:'div',st:'dis'},{id:'ai',n:'Inteligencia artificial',i:'🤖',k:'div',st:'prog'}],
+ [{id:'wld',n:'Diseño del mundo',i:'🌍',k:'cre',st:'art'},{id:'gfx',n:'Gráficos',i:'🖼️',k:'gra',st:'art'},{id:'snd',n:'Sonido',i:'🔊',k:'son',st:'aud'}]];
+// importancia de cada área por género (0 a 1), en el orden de AREAS aplanado
+const AREA_W={'Acción':[.9,1,.3,.3,.9,.9,.5,.9,.6],'Aventura':[.5,.6,1,1,.6,.4,1,.7,.6],'Puzzle':[.3,1,.3,.2,1,.6,.3,.5,.6],'Deportes':[.9,1,.1,.2,.6,1,.4,.9,.6],
+ 'Plataformas':[.6,1,.4,.2,1,.6,.6,.8,.7],'RPG':[.5,.7,1,1,.7,.6,1,.6,.6],'Simulación':[.8,1,.3,.3,.6,1,.7,.6,.4],'Carreras':[1,.9,.1,.1,.8,.8,.5,1,.7],
+ 'Lucha':[.8,1,.3,.3,.6,1,.3,.9,.7],'Ritmo':[.4,.9,.2,.2,.8,.3,.4,.7,1],'Estrategia':[.6,.9,.6,.4,.7,1,.7,.5,.4],'Terror':[.7,.6,.8,.6,.8,.7,.8,.8,1],
+ 'Musical narrativo':[.3,.6,1,.9,.5,.3,.7,.7,1],'Roguelike':[.7,1,.3,.2,1,.9,.4,.6,.6]};
+// prestigio para el Juego del Año: a la crítica le cuesta premiar ciertos géneros
+const GOTY_P={'RPG':1.14,'Aventura':1.12,'Acción':1.08,'Estrategia':1.03,'Terror':1.02,'Plataformas':1,'Musical narrativo':1,'Roguelike':.98,'Lucha':.93,'Carreras':.9,'Simulación':.88,'Deportes':.86,'Puzzle':.84,'Ritmo':.8};
+// tipo de gráficos: tech = nivel tecnológico; yr = desde qué año se puede investigar
+const GFX=[{id:'txt',n:'Texto',tech:0,yr:1,rp:0,c:0,w:-2},{id:'2d',n:'2D',tech:1,yr:1,rp:0,c:.1,w:0},{id:'25d',n:'2.5D',tech:2,yr:6,rp:40,c:.25,w:1},{id:'3d',n:'3D',tech:3,yr:10,rp:90,c:.5,w:2},{id:'3dr',n:'3D realista',tech:5,yr:18,rp:200,c:1,w:4}];
+// funciones del juego: a = área que potencia, tech = suma tecnología, g = géneros que la aman
+const FEAT=[{id:'save',n:'Guardar en cualquier lado',a:'gpl',tech:0,yr:1,rp:8,c:.05,w:0,g:['RPG','Aventura','Estrategia']},
+ {id:'fis',n:'Física',a:'eng',tech:1,yr:3,rp:25,c:.15,w:1,g:['Carreras','Plataformas','Acción','Deportes']},
+ {id:'stereo',n:'Sonido estéreo',a:'snd',tech:1,yr:3,rp:20,c:.08,w:0,g:['Ritmo','Terror','Carreras']},
+ {id:'dial',n:'Diálogos ramificados',a:'dia',tech:0,yr:4,rp:30,c:.12,w:1,g:['RPG','Aventura','Musical narrativo']},
+ {id:'tree',n:'Árbol de habilidades',a:'gpl',tech:0,yr:5,rp:35,c:.12,w:1,g:['RPG','Acción','Roguelike']},
+ {id:'ilum',n:'Iluminación dinámica',a:'gfx',tech:1,yr:7,rp:50,c:.2,w:1,g:['Terror','Aventura','Acción']},
+ {id:'cine',n:'Cinemáticas',a:'sto',tech:1,yr:8,rp:50,c:.25,w:2,g:['Aventura','RPG','Acción']},
+ {id:'orq',n:'Banda sonora orquestal',a:'snd',tech:1,yr:9,rp:60,c:.25,w:1,g:['RPG','Aventura','Estrategia']},
+ {id:'ia2',n:'IA avanzada',a:'ai',tech:1,yr:9,rp:70,c:.2,w:1,g:['Estrategia','Deportes','Lucha']},
+ {id:'shad',n:'Shaders',a:'gfx',tech:2,yr:12,rp:90,c:.3,w:1,g:['Acción','Carreras','Aventura']},
+ {id:'mp',n:'Multijugador en línea',a:'gpl',tech:1,yr:12,rp:100,c:.35,w:3,g:['Acción','Deportes','Lucha','Estrategia','Carreras']},
+ {id:'voz',n:'Actuación de voz',a:'dia',tech:1,yr:13,rp:80,c:.3,w:1,g:['Aventura','RPG','Terror']},
+ {id:'open',n:'Mundo abierto',a:'wld',tech:2,yr:15,rp:140,c:.6,w:4,g:['RPG','Aventura','Acción']},
+ {id:'surr',n:'Sonido envolvente',a:'snd',tech:1,yr:16,rp:90,c:.2,w:1,g:['Terror','Carreras','Ritmo']},
+ {id:'hdr',n:'HDR',a:'gfx',tech:2,yr:20,rp:160,c:.35,w:1,g:['Aventura','Carreras','Acción']},
+ {id:'ray',n:'Trazado de rayos',a:'eng',tech:3,yr:25,rp:260,c:.6,w:2,g:['Acción','Carreras','Terror']}];
+// tecnología que el público espera según el año
+const TECH_EXP=y=>Math.max(1,Math.round(.55*y));
+// tipografía de portada por tema (si no hay, por género)
+const TSTYLE={'Espacio':['Audiowide','#bfe8ff'],'Fantasía':['Cinzel Decorative','#ffe9a8'],'Fútbol':['Russo One','#ffffff'],'Ninjas':['Shojumaru','#ffffff'],'Zombis':['Creepster','#9cff6b'],'Lucha libre':['Bangers','#ffd23f'],
+ 'Piratas':['Pirata One','#ffe1a1'],'Cocina':['Lobster','#fff3d6'],'Robots':['Audiowide','#c9ffef'],'Detectives':['Special Elite','#f3eacb'],'Mascotas':['Fredoka','#fff6c2'],'Dinosaurios':['Luckiest Guy','#ffcf6b'],
+ 'Escuela':['Fredoka','#ffffff'],'Medieval':['Cinzel Decorative','#ffd98a'],'Música':['Monoton','#ff8ad8'],'Mitología mexicana':['Luckiest Guy','#ffd23f'],'Romance':['Lobster','#ffd1e3'],'Ciudad':['Russo One','#e6f7ff'],
+ 'Vaqueros':['Rye','#ffe0a3'],'Samuráis':['Shojumaru','#ffe3e3'],'Superhéroes':['Bangers','#fff27a'],'Cyberpunk':['Orbitron','#5ff6ff'],'Gira musical':['Monoton','#ffd23f'],'Kéltis':['Monoton','#ffd23f']};
+const GSTYLE={'Terror':['Creepster','#ff6b6b'],'Carreras':['Racing Sans One','#ffffff'],'Estrategia':['Cinzel Decorative','#ffe9a8'],'Ritmo':['Monoton','#ff8ad8'],'Lucha':['Bangers','#ffd23f'],'Puzzle':['Fredoka','#ffffff']};
+const COVER_FONTS=['Audiowide','Cinzel Decorative','Russo One','Shojumaru','Creepster','Bangers','Pirata One','Lobster','Special Elite','Fredoka','Luckiest Guy','Monoton','Rye','Orbitron','Racing Sans One'];
+// personajes secretos
+const EGGS=[{id:'reggie',n:'Don Reggie',d:'El ejecutivo más carismático de la industria. Su cuerpo está listo.',how:'Renta el stand grande de la GameExpo 3 veces.',look:{skin:'#c68642',hair:'#1b1410',shirt:'#1d2a4a',hs:0,acc:0,mst:0,blz:1},sp:'dis',perk:'El marketing rinde 50% más y desbloquea la Conferencia legendaria.'},
+ {id:'glitch',n:'La Glitchera',d:'Speedrunner y leyenda del QA. Encuentra bugs que nadie más ve.',how:'Lanza 4 juegos sin ningún bug.',look:{skin:'#f1c27d',hair:'#7d3fa0',shirt:'#2fd4c4',hs:6,acc:2,mst:0,blz:0},sp:'prog',perk:'Ningún bug oculto se te escapa y desbloquea el género Roguelike.'}];
+GENRES.push(['Roguelike',999,[1.4,1,.8,.8]]);EXCL.push('Roguelike');GENRE_COL['Roguelike']='#8e44ad';
+Object.assign(CB,{'Roguelike|Fantasía':3,'Roguelike|Espacio':2,'Roguelike|Medieval':2,'Roguelike|Zombis':2,'Roguelike|Cocina':0,'Roguelike|Romance':0});
+MKT.push({id:'conf',n:'Conferencia legendaria',d:'Solo con Don Reggie: +45 a 55% de hype.',k:2,h:[45,55],egg:'reggie'});
+ACH.push({id:'reggie',n:'Mi cuerpo está listo',d:'Contrata a Don Reggie.',f:S=>S.staff.some(p=>p.egg==='reggie')},
+ {id:'glitch',n:'Any%',d:'Contrata a La Glitchera.',f:S=>S.staff.some(p=>p.egg==='glitch')},
+ {id:'flop',n:'Fracaso épico',d:'Saca un juego con 12/40 o menos.',f:S=>S.games.some(g=>g.total<=12)},
+ {id:'worst',n:'Premio al peor',d:'Gana el Peor Juego del Año.',f:S=>!!S.worst},
+ {id:'goty3',n:'Trilogía dorada',d:'Gana 3 Juegos del Año.',f:S=>S.games.filter(g=>g.goty).length>=3},
+ {id:'g3d',n:'Tercera dimensión',d:'Lanza un juego en 3D.',f:S=>S.games.some(g=>g.gfx==='3d'||g.gfx==='3dr')},
+ {id:'open',n:'Sin límites',d:'Lanza un juego de mundo abierto.',f:S=>S.games.some(g=>(g.feat||[]).includes('open'))},
+ {id:'recipe',n:'La receta perfecta',d:'Reparte el esfuerzo de forma ideal en las 3 fases.',f:S=>S.games.some(g=>g.align>=.97)},
+ {id:'lic5',n:'Multiplataforma',d:'Ten licencia para 5 consolas.',f:S=>Object.keys(S.lic||{}).length>=5},
+ {id:'mp',n:'En línea',d:'Lanza un juego con multijugador en línea.',f:S=>S.games.some(g=>(g.feat||[]).includes('mp'))},
+ {id:'clean',n:'Cero bugs',d:'Lanza un juego sin bugs.',f:S=>S.games.some(g=>g.me&&g.bugs===0&&!g.rem)},
+ {id:'fam',n:'Fichaje estelar',d:'Contrata a alguien famoso.',f:S=>S.staff.some(p=>p.fam)},
+ {id:'loyal',n:'Lealtad',d:'Ten a alguien 10 años en tu estudio.',f:S=>S.staff.some(p=>!p.founder&&p.since!=null&&S.w-p.since>=480)},
+ {id:'trend',n:'Surfeando la ola',d:'Lanza un juego del género de moda.',f:S=>S.games.some(g=>g.trendy)},
+ {id:'goty_hard',n:'Contra todo pronóstico',d:'Gana el Juego del Año con un Puzzle, Ritmo o Deportes.',f:S=>S.games.some(g=>g.goty&&['Puzzle','Ritmo','Deportes'].includes(g.genre))});
+TIPS.push({id:'tmove',f:S=>S.office<3&&S.staff.length>=OFFICES[S.office].cap&&S.money>OFFICES[S.office+1].cost*1.6,t:'Tu equipo ya no cabe y el dinero alcanza: es buen momento para <b>mudarte</b> desde la pestaña Estudio.'},
+ {id:'ten',f:S=>S.staff.some(p=>(p.en??100)<20),t:'Hay gente al borde del colapso. Con poca energía rinden la mitad, meten más bugs, se enferman y hasta renuncian. Usa <b>vacaciones</b> o <b>pizza</b>.'});
