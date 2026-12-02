@@ -1,7 +1,7 @@
 // Insert Coin · oficinas dibujadas con código sobre una cuadrícula isométrica
 // Estilo basado en los cuartos que diseñó la IA: garage, oficina, estudio neón y corporativo
 const ROOM=(()=>{
- const DIMS=[[8,8],[10,9],[11,10],[13,12]]; // N = losetas a lo largo de la pared derecha, M = pared izquierda
+ const DIMS=[[9,9],[12,10],[12,12],[15,12]]; // N = losetas a lo largo de la pared derecha, M = pared izquierda
  const WH=270,cache={};
  function L(o){const [N,M]=DIMS[o],TW=Math.floor(Math.min(1320/((N+M)/2),(1050-WH-70)/((N+M)/4)));const X0=700+(M-N)*TW/4,Y0=WH+45;return {N,M,TW,X0,Y0,WH}}
  // centro de una loseta (o cualquier punto en coordenadas de loseta)

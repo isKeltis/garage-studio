@@ -78,7 +78,7 @@ const IMG={};const SC=2.8;
 // escritorio por oficina: ancho dibujado, punto de apoyo (fracción) y dónde se sienta el personaje
 const DESK=[{img:'desk0',chair:'chair0',dw:250,ax:.5,ay:.74,cx:.42,cy:.34},{img:'desk1',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.68,cy:.36},{img:'desk2',chair:'chair1',dw:240,ax:.5,ay:.72,cx:.72,cy:.36},{img:'desk3',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.8,cy:.42}];
 const offK=o=>ROOM.L(o).TW*1.55/250;
-function deskOrigin(o){const [N,M]=ROOM.DIMS[o],[ni,nj]=OFFICES[o].g;return [Math.max(2,N-(ni*3-1)-1),Math.max(2,M-(nj*3-1)-1)]}
+function deskOrigin(o){const [N,M]=ROOM.DIMS[o],[ni,nj]=OFFICES[o].g;return [3+Math.max(0,Math.floor((N-4-(ni*3-1))/2)),3+Math.max(0,Math.floor((M-4-(nj*3-1))/2))]}
 function deskTile(i,o){o=o??S.office;const [ni]=OFFICES[o].g,[i0,j0]=deskOrigin(o);return [i0+(i%ni)*3,j0+Math.floor(i/ni)*3]}
 function deskPos(i){const [a,b]=deskTile(i);return ROOM.pt(S.office,a+1,b+1)}
 function deskBusy(o,ti,tj){const cap=OFFICES[o].cap;for(let i=0;i<cap;i++){const [a,b]=deskTile(i,o);if(ti>=a-.01&&ti<a+2&&tj>=b-.01&&tj<b+2)return true}return false}
@@ -86,11 +86,14 @@ function deskBusy(o,ti,tj){const cap=OFFICES[o].cap;for(let i=0;i<cap;i++){const
 const DEC_W={plant:.8,coffee:1.05,sofa:1.25,arcade:.85,vend:.85,troph:.9};
 function slotsFor(o){const [N,M]=ROOM.DIMS[o],out=[],seen=new Set(),add=(i,j)=>{const k=i+','+j;if(i<0||j<0||i>=N||j>=M||seen.has(k)||deskBusy(o,i,j))return;seen.add(k);out.push([i,j])};
  add(0,0);for(let k=1;k<Math.max(N,M);k++){add(0,k);add(k,0)}for(let k=1;k<Math.max(N,M);k++){add(1,k);add(k,1)}for(let i=0;i<N;i++)for(let j=0;j<M;j++)add(i,j);return out}
-function layoutItems(o){const [N,M]=ROOM.DIMS[o],sl=slotsFor(o),used=new Set(),take=pref=>{let t=pref&&sl.find(q=>q[0]===pref[0]&&q[1]===pref[1]&&!used.has(q+''));if(!t)t=sl.find(q=>!used.has(q+''));used.add(t+'');return t};
- const pos={},ov=(S.dtile||{})[o]||{};Object.entries(ov).forEach(([k,v])=>{pos[k]=v;used.add(v+'')});
- const pref={plant:[0,0],troph:[0,2],sofa:[0,M-3],coffee:[2,0],vend:[4,0],arcade:[N-2,0]};
- DECOR.forEach(d=>{if((S.decor||{})[d.id]&&!pos[d.id])pos[d.id]=take(pref[d.id])});
- ['junta','agil','m2d','m3d','aud','qa','online','mkt','fun','eng','con'].forEach(id=>{if(propOn(id)&&!pos['u_'+id])pos['u_'+id]=take(null)});return pos}
+// zonas: pared izquierda (i=0) desde el fondo y pared derecha (j=0)
+const LWALL=[['plant'],['u_online','u_qa','u_eng'],['troph','u_con'],['sofa','u_fun','arcade']],RWALL=[['coffee','vend'],['u_junta','u_agil'],['u_m2d','u_m3d','u_aud','u_mkt']];
+function layoutItems(o){const [N,M]=ROOM.DIMS[o],pos={},ov=(S.dtile||{})[o]||{},has=k=>k.startsWith('u_')?propOn(k.slice(2)):!!(S.decor||{})[k],used=new Set();
+ Object.entries(ov).forEach(([k,v])=>{if(has(k)){pos[k]=v;used.add(v+'')}});
+ const free=(i,j)=>i>=0&&j>=0&&i<N&&j<M&&!used.has(i+','+j)&&!deskBusy(o,i,j);
+ const place=(groups,len,at)=>{const gs=groups.map(g=>g.filter(k=>has(k)&&!pos[k])).filter(g=>g.length),n=gs.reduce((a,g)=>a+g.length,0);let gap=Math.max(0,Math.min(2,Math.floor((len-n)/Math.max(1,gs.length))));let t=0;
+  gs.forEach((g,gi)=>{g.forEach(k=>{let row=0,tt=t;while(row<3){while(tt<len&&!free(...at(tt,row)))tt++;if(tt<len)break;row++;tt=0}if(row<3){const p=at(tt,row);pos[k]=p;used.add(p+'');t=row?t:tt+1}});if(gi<gs.length-1)t+=gap})};
+ place(LWALL,M,(t,r)=>[r,t]);place(RWALL,N,(t,r)=>[t+1,r]);return pos}
 function station(x,px,py,st,f,D){const dk=IMG[D.img],ch=IMG[D.chair];if(!dk||!dk.complete||!dk.naturalWidth)return;
  const K=offK(S.office),SC=2.8*K,dw=D.dw*K,dh=dw*dk.naturalHeight/dk.naturalWidth,dx=px-dw*D.ax,dy=py-dh*D.ay;
  const cx=dx+dw*D.cx,cy=dy+dh*D.cy;// cy = altura de las manos del personaje
