@@ -659,7 +659,8 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.to
 function titleMenu(){const last=store.get('ic-last'),ls=last?store.get(slotKey(last)):null,ok=ls&&ls.v===2&&!ls.over;
  $('#tmenu').innerHTML=`${ok?`<button class="mi on" data-act="cont">Continuar<small>${esc(ls.name)} · Año ${Math.floor(ls.w/48)+1} · ${$$(ls.money)}</small></button>`:''}<button class="mi${ok?'':' on'}" data-act="newgame">Nueva partida</button><button class="mi" data-open="load">Cargar</button><button class="mi" data-open="opts">Opciones</button><button class="mi" data-open="cred">Créditos</button>`;
  $('#tmenu').querySelectorAll('.mi').forEach(b=>{const f=()=>{$('#tmenu').querySelectorAll('.mi').forEach(x=>x.classList.toggle('on',x===b))};b.addEventListener('pointerenter',f);b.addEventListener('pointerdown',f)})}
-function goTitle(){show('title');titleMenu();music(started?'title':null)}
+let tbgN=Math.floor(Math.random()*3);const setTbg=n=>document.documentElement.style.setProperty('--tbg',`url(img/tbg${n}.webp)`);setTbg(tbgN);
+function goTitle(){tbgN=(tbgN+1+Math.floor(Math.random()*2))%3;setTbg(tbgN);show('title');titleMenu();music(started?'title':null)}
 let started=false;
 function enterGame(){Object.keys(WALK).forEach(k=>delete WALK[k]);walkO=-1;close(true);show('game');deskKey='';music('game');render();drawScene();if(S.over)return gameOver();if(S.games.length&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5))setTimeout(()=>toast('Respalda tu partida: Menú > Copiar código'),1500)}
 let deskKey='';
