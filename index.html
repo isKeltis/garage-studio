@@ -19,19 +19,18 @@
 <body>
 <!-- Splash G13 -->
 <section id="boot" class="screen on" aria-label="Cargando">
-  <img src="img/g13.webp" alt="G13 Interactive" class="g13">
-  <p class="pres">presenta</p>
-  <div class="load"><i id="loadBar"></i></div>
-  <p class="loadTxt" id="loadTxt">Cargando…</p>
+  <div class="bootload" id="bootload"><div class="load"><i id="loadBar"></i></div><p class="loadTxt" id="loadTxt">Cargando…</p></div>
+  <button class="tap" id="tap" hidden><span class="coin"></span>TOCA PARA EMPEZAR</button>
+  <div class="g13wrap" id="g13wrap" hidden><img src="img/g13.webp" alt="G13 Interactive" class="g13"><p class="pres">presenta</p></div>
 </section>
 
 <!-- Título -->
 <section id="title" class="screen" aria-label="Pantalla de título">
-  <div class="tbg"></div>
+  <div class="tbg"></div><div class="tstars"></div><div class="tscan"></div>
   <img src="img/logo.webp" alt="Insert Coin: Game Studio Tycoon" class="logo">
-  <button class="press" id="press">TOCA PARA EMPEZAR</button>
-  <nav class="tmenu" id="tmenu" hidden></nav>
-  <p class="copy">© G13 Interactive · v3.1</p>
+  <button class="press" id="press" hidden>TOCA PARA EMPEZAR</button>
+  <nav class="tmenu" id="tmenu"></nav>
+  <footer class="tfoot"><img src="img/g13.webp" alt="G13 Interactive"><span>© G13 Interactive · v3.2</span></footer>
 </section>
 
 <!-- Juego -->
