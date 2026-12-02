@@ -302,3 +302,29 @@ button.medal:active{transform:scale(.96)}
 .inp{width:100%;box-sizing:border-box;background:#0c0f26;border:2px solid var(--line);border-radius:10px;color:#fff;font:600 16px "Pixelify Sans";padding:10px 12px;margin:4px 0 6px}
 .tier{font-size:10px;padding:1px 5px;border-radius:6px;margin-left:4px;vertical-align:middle;background:#ffffff18;color:var(--mut)}
 .decflip{display:none;position:absolute;left:96px;top:8px;z-index:4;padding:8px 14px;border-radius:10px;background:#2fd4c4;color:#1b1b1f;font-weight:800}.scene.editing .decflip{display:block}
+
+/* v3.5 carga y créditos */
+#boot{background:radial-gradient(ellipse at 50% 35%,#1d1546,#07061a 70%)}
+.crt{position:relative;width:min(82vw,330px)}
+.crtin{position:relative;background:#04100d;border:10px solid #2a2550;border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 0 3px #110d2a,0 12px 40px #000a,inset 0 0 40px #2fd4c433;overflow:hidden}
+.crtin::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 4px);pointer-events:none}
+.crtbase{width:40%;height:14px;margin:0 auto;background:#2a2550;border-radius:0 0 10px 10px;box-shadow:0 6px 0 #1a1638}
+.term{font:400 13px/1.5 "Silkscreen",monospace;color:#4fd879;text-shadow:0 0 6px #4fd87988;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end}
+.term span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.term span:last-child::after{content:"_";animation:blink 1s steps(2) infinite}
+#boot .load{width:100%;height:16px;border:2px solid #4fd879;margin-top:10px;padding:2px;box-sizing:border-box}
+#boot .load i{background:repeating-linear-gradient(90deg,#ffd23f 0 10px,#0000 10px 13px);box-shadow:0 0 8px #ffd23f88}
+#boot .loadTxt{font:400 12px "Silkscreen";color:#4fd879;margin:6px 0 0;text-align:right}
+.bootTip{font:600 14px/1.4 Nunito,sans-serif;color:#b9b4e0;max-width:min(82vw,330px);text-align:center;min-height:40px;margin:14px 0 0}
+.bootTip b{color:#ffd23f}
+.cred{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 0,#251a5c,#08071c 70%);border:2px solid var(--line)}
+.cred::before,.cred::after{content:"";position:absolute;left:0;right:0;height:60px;z-index:2;pointer-events:none}
+.cred::before{top:0;background:linear-gradient(#08071c,#0000)}.cred::after{bottom:0;background:linear-gradient(#0000,#08071c)}
+.credroll{position:absolute;left:0;right:0;top:100%;text-align:center;padding:0 18px;animation:roll 48s linear forwards}
+.cred:active .credroll{animation-play-state:paused}
+@keyframes roll{to{transform:translateY(calc(-100% - min(62vh,520px)))}}
+.credroll img.lg{width:min(70%,260px);margin:20px auto 6px;display:block}
+.credroll h4{font:400 13px "Silkscreen";color:#ffd23f;letter-spacing:2px;margin:34px 0 6px;text-transform:uppercase}
+.credroll p{margin:3px 0;font:700 17px Nunito,sans-serif;color:#fff}
+.credroll small{display:block;color:var(--mut);font-size:13px}
+.credroll .fin{margin:60px 0 40px;font:400 16px "Silkscreen";color:#4fd879}
