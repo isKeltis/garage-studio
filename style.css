@@ -243,7 +243,7 @@ input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:10px;bo
 .g13wrap .g13{opacity:1;animation:g13in 1.4s cubic-bezier(.2,1.4,.4,1) both,glow 2.2s .8s ease-in-out}
 .g13wrap .pres{opacity:0;animation:fadein .6s 1.1s forwards}
 @keyframes g13in{0%{transform:scale(.3);filter:brightness(4) blur(6px);opacity:0}60%{transform:scale(1.08);filter:brightness(1.6)}100%{transform:none;filter:none;opacity:1}}
-@keyframes glow{50%{filter:drop-shadow(0 0 22px #fff8) brightness(1.2)}}
+@keyframes glow{50%{filter:brightness(1.35) saturate(1.2)}}
 .tstars{position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 18%,#fff9,#0000),radial-gradient(2px 2px at 78% 12%,#fff8,#0000),radial-gradient(1.5px 1.5px at 40% 8%,#fffa,#0000),radial-gradient(2px 2px at 90% 30%,#fff7,#0000),radial-gradient(1.5px 1.5px at 22% 34%,#fff8,#0000),radial-gradient(2px 2px at 60% 24%,#fff9,#0000);animation:twk 3s ease-in-out infinite alternate;pointer-events:none}
 @keyframes twk{to{opacity:.35}}
 .tscan{position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0000001f 3px 4px);pointer-events:none}
@@ -304,17 +304,22 @@ button.medal:active{transform:scale(.96)}
 .decflip{display:none;position:absolute;left:96px;top:8px;z-index:4;padding:8px 14px;border-radius:10px;background:#2fd4c4;color:#1b1b1f;font-weight:800}.scene.editing .decflip{display:block}
 
 /* v3.5 carga y créditos */
-#boot{background:radial-gradient(ellipse at 50% 35%,#1d1546,#07061a 70%)}
+#boot{background:#000;transition:background .6s}
+#boot.ld{background:#07061a}
+#boot::before{content:"";position:absolute;inset:-20px;background:url(img/key.webp) center/cover;filter:blur(6px) brightness(.32) saturate(1.2);opacity:0;transition:opacity .6s;pointer-events:none}
+#boot.ld::before{opacity:1}
+#boot>*{position:relative}
+.bootlogo{width:min(70vw,280px);margin-bottom:6px;filter:drop-shadow(0 6px 12px #000a)}
 .crt{position:relative;width:min(82vw,330px)}
-.crtin{position:relative;background:#04100d;border:10px solid #2a2550;border-radius:18px;padding:16px 16px 14px;box-shadow:0 0 0 3px #110d2a,0 12px 40px #000a,inset 0 0 40px #2fd4c433;overflow:hidden}
+.crtin{position:relative;background:#0c0f26ee;border:3px solid var(--line);border-radius:16px;padding:14px 16px 12px;box-shadow:0 12px 40px #000a,inset 0 0 30px #2fd4c422;overflow:hidden}
 .crtin::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 4px);pointer-events:none}
-.crtbase{width:40%;height:14px;margin:0 auto;background:#2a2550;border-radius:0 0 10px 10px;box-shadow:0 6px 0 #1a1638}
-.term{font:400 13px/1.5 "Silkscreen",monospace;color:#4fd879;text-shadow:0 0 6px #4fd87988;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end}
+.crtbase{display:none}
+.term{font:400 12px/1.6 "Silkscreen",monospace;color:#2fd4c4;text-shadow:0 0 6px #2fd4c466;min-height:110px;display:flex;flex-direction:column;justify-content:flex-end}
 .term span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .term span:last-child::after{content:"_";animation:blink 1s steps(2) infinite}
-#boot .load{width:100%;height:16px;border:2px solid #4fd879;margin-top:10px;padding:2px;box-sizing:border-box}
+#boot .load{width:100%;height:16px;border:2px solid var(--line);border-radius:6px;margin-top:10px;padding:2px;box-sizing:border-box}
 #boot .load i{background:repeating-linear-gradient(90deg,#ffd23f 0 10px,#0000 10px 13px);box-shadow:0 0 8px #ffd23f88}
-#boot .loadTxt{font:400 12px "Silkscreen";color:#4fd879;margin:6px 0 0;text-align:right}
+#boot .loadTxt{font:400 12px "Silkscreen";color:#ffd23f;margin:6px 0 0;text-align:right}
 .bootTip{font:600 14px/1.4 Nunito,sans-serif;color:#b9b4e0;max-width:min(82vw,330px);text-align:center;min-height:40px;margin:14px 0 0}
 .bootTip b{color:#ffd23f}
 .cred{position:relative;height:min(62vh,520px);overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at 50% 0,#251a5c,#08071c 70%);border:2px solid var(--line)}
@@ -328,3 +333,6 @@ button.medal:active{transform:scale(.96)}
 .credroll p{margin:3px 0;font:700 17px Nunito,sans-serif;color:#fff}
 .credroll small{display:block;color:var(--mut);font-size:13px}
 .credroll .fin{margin:60px 0 40px;font:400 16px "Silkscreen";color:#4fd879}
+#boot{position:relative;overflow:hidden}
+.g13wrap .g13{mix-blend-mode:screen}
+.g13wrap{position:relative}.g13wrap::before{content:"";position:absolute;left:50%;top:40%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#ff5a3c22,#0000 60%);pointer-events:none}
