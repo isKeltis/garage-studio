@@ -409,3 +409,15 @@ INTERVIEW.push(
  {q:'¿Qué juego de otro estudio te hubiera gustado hacer?',a:[['Cualquiera de {rival}, son geniales.',{fans:.01,t:'admira a {rival}'}],['Ninguno, los nuestros son mejores.',{hype:4,fans:-.005,t:'no admira a nadie'}],['Un clásico de los 90.',{fans:.01,t:'extraña los clásicos'}]]},
  {q:'¿Los videojuegos son arte?',a:[['Sin duda.',{fans:.01,t:'defiende los juegos como arte'}],['Son diversión y eso basta.',{hype:3,t:'prefiere la diversión'}],['Algunos sí, otros no.',{t:'divide a los juegos'}]]}
 );
+Object.assign(CB,{'Deportes|Básquetbol':3,'Party|Básquetbol':2,'Simulación|Básquetbol':2,'Acción|Básquetbol':0,'Terror|Básquetbol':0,
+'Acción|Espías':3,'Shooter|Espías':3,'Aventura|Espías':2,'Estrategia|Espías':2,'Puzzle|Espías':2,'Deportes|Espías':0,
+'Survival|Postapocalíptico':3,'RPG|Postapocalíptico':3,'Shooter|Postapocalíptico':3,'Acción|Postapocalíptico':2,'Estrategia|Postapocalíptico':2,'Party|Postapocalíptico':0,
+'Simulación|Granja':3,'RPG|Granja':2,'Puzzle|Granja':2,'Party|Granja':2,'Shooter|Granja':0,'Terror|Granja':1,
+'Aventura|Océano':3,'Simulación|Océano':2,'Survival|Océano':3,'Puzzle|Océano':2,'Carreras|Océano':2,
+'Acción|Kaijus':3,'Lucha|Kaijus':3,'Estrategia|Kaijus':2,'Simulación|Kaijus':1,
+'RPG|Brujas':3,'Aventura|Brujas':3,'Novela visual|Brujas':2,'Terror|Brujas':2,'Puzzle|Brujas':2,'Simulación|Brujas':2,
+'Acción|Mafia':3,'Estrategia|Mafia':3,'Shooter|Mafia':2,'Carreras|Mafia':2,'Simulación|Mafia':2,'Party|Mafia':0,
+'Aventura|Viajes en el tiempo':3,'Puzzle|Viajes en el tiempo':3,'RPG|Viajes en el tiempo':2,'Plataformas|Viajes en el tiempo':2,'Metroidvania|Viajes en el tiempo':3,
+'Estrategia|Insectos':2,'Plataformas|Insectos':2,'Simulación|Insectos':3,'Survival|Insectos':2,'Aventura|Insectos':2,
+'Deportes|Fútbol':3,'Party|Fútbol':2,'Simulación|Fútbol':2,'Shooter|Ciudad':2,'Battle Royale|Ciudad':2,'Battle Royale|Postapocalíptico':3,'Battle Royale|Espacio':2,'Battle Royale|Medieval':1,'Metroidvania|Medieval':3,'Metroidvania|Espacio':3,'Survival|Zombis':3,'Shooter|Zombis':3,'Shooter|Espacio':3,'Party|Mascotas':3,'Novela visual|Romance':3,'Novela visual|Detectives':3,'Novela visual|Escuela':3});
+Object.assign(COVERS,{'Espías':23,'Postapocalíptico':24,'Granja':25,'Océano':26,'Kaijus':27,'Brujas':28,'Mafia':29,'Viajes en el tiempo':30,'Básquetbol':31,'Insectos':32});
