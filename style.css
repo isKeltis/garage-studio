@@ -351,3 +351,4 @@ button.medal:active{transform:scale(.96)}
 .tbg{background:#0d1130 var(--tbg,url(img/key.webp)) center/cover no-repeat!important}
 .tbg::after{background:linear-gradient(#0d113066,#0d113000 30%,#0d113000 52%,#0d1130b3 74%,#0d1130ee)!important}
 #boot::before{background:var(--tbg,url(img/key.webp)) center/cover!important}
+.pname .ren{font-size:14px;padding:2px 8px;margin-left:6px;vertical-align:middle}

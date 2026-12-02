@@ -190,7 +190,7 @@ function phaseHtml(ph){const P=S.proj;P.lead=P.lead||[];P.alloc=P.alloc||[];if(!
  return `<div class="sh"><h2>Etapa ${ph+1} de 3</h2></div><p class="note">${esc(P.name)} · ${P.genre}. Reparte el esfuerzo del equipo. Cada género tiene su receta ideal: lo que funcione lo vas descubriendo juego a juego.</p>
  ${AREAS[ph].map((A,j)=>{const k=kn[A.id];return `<div class="sl"><div class="row"><span>${A.i} <b>${A.n}</b>${k==='hi'?' <small class="k-son">★ clave en '+P.genre+'</small>':k==='lo'?' <small class="k-bug">↓ poco importa</small>':''}</span><b id="alv${j}">${Math.round(al[j]/tot*100)}%</b></div><input type="range" min="0" max="100" step="5" value="${al[j]}" data-al="${j}" aria-label="${A.n}"></div>`}).join('')}
  <h3>Líder de la etapa</h3><p class="note">El líder rinde 50% más pero se cansa más. Aquí importa ${PHASE_KEY[ph][1]}.</p><div class="chips"><button class="chip${!ld?' on':''}" data-lead="">Sin líder</button>${team.map(p=>`<button class="chip${ld===p.id?' on':''}" data-lead="${p.id}">${esc(p.founder?'Tú':p.n.split(' ')[0])} <small>${ICO[key]} ${p[key]} · 🔋${Math.round(p.en)}%</small></button>`).join('')}</div>
- <div class="acts"><button class="btn y" data-act="phgo">Continuar</button></div>`}
+ <div class="acts">${ph===0&&P.wk===0&&P.f0?'<button class="btn" data-act="phback">← Atrás</button>':''}<button class="btn y" data-act="phgo">Continuar</button></div>`}
 function openPhase(ph){S.proj.phSet=ph;sfx('phase');openModal(phaseHtml(ph),true)}
 function midEvent(target){const P=S.proj,solo=S.staff.length<2,pool=MIDEV.filter(x=>!solo||!['loca','rehacer'].includes(x.id)),e=pick(pool),who=solo?S.staff[0]:pick(S.staff.filter(p=>!p.founder));
  P.evId=e.id;P.evT=target;
@@ -458,7 +458,7 @@ function render(){if(!S||screen!=='game')return;
  const en=Math.round(S.staff.reduce((a,p)=>a+p.en,0)/S.staff.length);
  if(S.proj){const P=S.proj,ph=phaseOf(P),fo=FOCUS[ph].find(x=>x[0]===((P.focus||[])[ph]||'bal')),left=P.len-P.wk,e=estScore(P),vibe=e>=32?['Va para obra maestra','k-son']:e>=26?['Pinta muy bien','k-son']:e>=18?['Va regular','k-div']:['Va flojo','k-bug'];
   const segs=[[0,1/3],[1/3,2/3],[2/3,1]].map(([a,b],i)=>{const f=clamp((P.wk/P.len-a)/(b-a),0,1);return `<div class="seg${i===ph?' on':''}${f>=1?' done':''}" style="flex:${b-a}"><i style="width:${f*100}%"></i><span>${['Etapa 1','Etapa 2','Etapa 3'][i]}</span></div>`}).join('');
-  h+=`<div class="pname">${esc(P.name)}</div><div class="meta">${P.genre} · ${P.theme} · ${P.plat} · ${SIZES[P.size].n}${P.seq?' · Secuela':''}</div>
+  h+=`<div class="pname">${esc(P.name)} <button class="mini ren" data-act="prenask" aria-label="Cambiar nombre">✏️</button></div><div class="meta">${P.genre} · ${P.theme} · ${P.plat} · ${SIZES[P.size].n}${P.seq?' · Secuela':''}</div>
   <div class="phs">${segs}</div><div class="row"><span>${AREAS[ph].map((A,j)=>`${A.i} ${Math.round(((P.alloc||[])[ph]||[34,33,33])[j]/(((P.alloc||[])[ph]||[34,33,33]).reduce((a,b)=>a+b)||1)*100)}%`).join(' · ')}${P.crunch?' · <b class="k-bug">horas extra</b>':''}${P.free>0?' · freelance '+P.free+' sem':''}</span><span>Faltan <b>${left}</b> sem</span></div>
   <div class="pts">${KEYS.map(k=>`<div><i class="ic">${ICO[k]}</i><b class="k-${k}">${P.pts[k]}</b><small>${LAB[k]}</small></div>`).join('')}<div><i class="ic">🐞</i><b class="k-bug">${Math.round(P.bugs)}</b><small>Bugs</small></div></div>
   <div class="vibe"><span>¿Cómo va?</span><b class="${vibe[1]}">${P.est!=null?`Playtest: ~${P.est}/40`:vibe[0]}</b></div>
@@ -737,6 +737,10 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
  const a=d.act;
  if(a==='rname'){form.name=randName(form.theme);return drawSheet()}
  if(a==='phgo'){return close(true)}
+ if(a==='phback'){const P=S.proj;if(!P||P.wk>0||!P.f0)return close(true);S.money+=P.cost;form={...P.f0};delete form.f0;S.hype=P.h0||0;S.proj=null;log('Regresaste a la planeación. Se te devolvió el dinero.');close(true);render();openSheet('new');return}
+ if(a==='pren'){const P=S.proj;if(!P)return;const v=(($('#pRen')||{}).value||'').trim().slice(0,40);if(v){P.name=v;log(`El juego ahora se llama "${v}".`)}close(true);render();return}
+ if(a==='prenask'){const P=S.proj;if(!P)return;openModal(`<div class="evc"><div class="evbig">✏️</div><h2>Cambiar nombre</h2><input id="pRen" class="inp" maxlength="40" value="${esc(P.name)}"><button class="mini" data-act="prenrnd">🎲 Al azar</button><div class="acts"><button class="btn" data-close>Cancelar</button><button class="btn y" data-act="pren">Guardar</button></div></div>`);return}
+ if(a==='prenrnd'){const i=$('#pRen');if(i&&S.proj)i.value=randName(S.proj.theme);return}
  if(a==='slim'){const C=S.console;const c=Math.round((C.tc||25e6)*.3);if(!C||C.slim||S.money<c)return;S.money-=c;C.slim=1;C.to+=2;news(`${S.name} lanza ${C.n} Slim.`);log('¡Modelo Slim a la venta!');sfx('award');checkAch();render();return drawSheet()}
  if(a==='dname'){const g=S.games.find(x=>x.id===dlcForm.gid);dlcForm.name=dlcName(g);return drawSheet()}
  if(a==='dlcstart'){startDlc();close(true);render();return}
@@ -752,8 +756,8 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
   S.money-=cost;S.rp-=200;S.con={kind:'console',n:nm,T,CT,PR,tc:cost,fav:[...new Set([...(fav.length?fav:['Acción']),...CT.fav])],pm:CT.pm,len:30,wk:0,pay:0,rp:0,phs:['Diseño de hardware','Prototipo','Fábrica']};log(`Arrancó el desarrollo de la consola ${nm}: ${S.con.len} semanas.`);close();return}
  if(a==='lic'){const pl=findPlat(form.plat);const c=licCost(pl);if(S.money<c)return;S.money-=c;S.lic[pl.n]=1;log(`Compraste la licencia de desarrollo de ${pl.n}.`);sfx('coin');checkAch();return drawSheet()}
  if(a==='start'){const nm=($('#gName').value||'').trim()||randName(form.theme);const pl=findPlat(form.plat),sz=SIZES[form.size],dc=devCalc(form),cost=dc.cost;if(S.money<cost)return;S.money-=cost;
-  const prev=form.seq&&S.games.find(x=>x.id===form.seq);S.proj={name:nm,genre:form.genre,theme:form.theme,plat:pl.n,size:form.size,len:dc.len,gfx:form.gfx,feat:[...form.feat],rem:form.rem||null,alloc:[],wk:0,pts:{div:0,cre:0,gra:0,son:0},bugs:0,cost,seq:prev?prev.id:null,focus:[],lead:[],phSet:0};
-  if(prev)S.hype=Math.max(S.hype,Math.round(prev.total*1.4));if(form.rem){const ro=S.games.find(x=>x.id===form.rem);if(ro){ro.remastered=1;S.hype=Math.max(S.hype,Math.round(ro.total*1.2))}}if(S.speed===0)S.speed=1;log(`Arrancó el desarrollo de "${nm}".`);form=null;close();openPhase(0);return}
+  const prev=form.seq&&S.games.find(x=>x.id===form.seq);S.proj={name:nm,genre:form.genre,theme:form.theme,plat:pl.n,size:form.size,len:dc.len,gfx:form.gfx,feat:[...form.feat],rem:form.rem||null,alloc:[],wk:0,pts:{div:0,cre:0,gra:0,son:0},bugs:0,cost,seq:prev?prev.id:null,focus:[],lead:[],phSet:0,h0:S.hype};
+  if(prev)S.hype=Math.max(S.hype,Math.round(prev.total*1.4));if(form.rem){const ro=S.games.find(x=>x.id===form.rem);if(ro){ro.remastered=1;S.hype=Math.max(S.hype,Math.round(ro.total*1.2))}}S.proj.f0={...form,feat:[...(form.feat||[])],name:nm};if(S.speed===0)S.speed=1;log(`Arrancó el desarrollo de "${nm}".`);form=null;close();openPhase(0);return}
  if(a==='ad'){const c=adCost();if(S.money<c)return;S.money-=c;S.hype=Math.min(100,S.hype+RI(12,20)*(S.up.mkt?1.4:1));log(`Lanzaste una campaña. Hype: ${Math.round(S.hype)}%.`);return render()}
  if(a==='sname'){S.name=($('#sName').value||'').trim().slice(0,28)||S.name;if(isG13(S.name))toast('Psst… Kéltis solo trabaja con quien ya ganó 3 Juegos del Año.');render();return drawSheet()}
  if(a==='move'){const nx=OFFICES[S.office+1];if(S.money<nx.cost)return;S.money-=nx.cost;S.office++;music('game');checkAch();log(`¡Te mudaste a ${nx.n.toLowerCase()}!`);news(`${S.name} se muda a nuevas instalaciones: ${nx.n}.`);sfx('good');render();drawScene();return drawSheet()}
