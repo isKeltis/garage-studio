@@ -232,3 +232,5 @@ input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:10px;bo
 .decdone{display:none;position:absolute;left:8px;top:8px;z-index:4;padding:8px 14px;border-radius:10px;background:var(--acc);color:#1b1b1f;font-weight:800}
 .scene.editing .decdone{display:block}.scene.editing{outline:3px dashed var(--acc);outline-offset:-3px}
 .gd summary{cursor:pointer;list-style:none}.gd summary::-webkit-details-marker{display:none}.gd summary::after{content:" ▾";color:var(--mut)}.gd[open] summary::after{content:" ▴"}.gd p{margin:8px 0 0;font-size:15px}
+.noms.many{gap:5px}.nom.tiny{padding:4px 6px}.nom.tiny .cover.sm{width:34px}.nom.tiny b{font-size:14px}.nom.tiny small{font-size:12px}
+.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs .chip{flex:none}

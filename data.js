@@ -284,3 +284,26 @@ ACH.push({id:'eng3',n:'Arquitecto',d:'Termina la versión 3 de tu motor.',f:S=>S
 TIPS.push({id:'tpost',f:S=>S.games.some(g=>g.age>=3&&g.age<16),t:'Tus juegos siguen vivos después de salir: en el <b>Catálogo</b> puedes sacar <b>parches</b>, <b>expansiones (DLC)</b> y, años después, <b>remasters</b>. En ≡ → <b>Guía</b> está explicado cada uno.'});
 
 const UP_PROPS=[[["junta",790,400],["agil",1310,470],["m2d",1160,450],["m3d",660,400],["aud",560,420],["qa",260,480],["online",160,500],["mkt",900,420],["fun",70,530],["eng",500,460],["con",1230,500]],[["junta",830,420],["agil",90,550],["m2d",1160,510],["m3d",520,430],["aud",200,520],["qa",630,400],["online",740,400],["mkt",1070,490],["fun",440,460],["eng",870,470],["con",180,570]],[["junta",1140,450],["agil",720,370],["m2d",190,480],["m3d",610,390],["aud",470,420],["qa",820,390],["online",100,500],["mkt",920,410],["fun",290,460],["eng",560,430],["con",1180,490]],[["junta",790,330],["agil",1090,410],["m2d",900,360],["m3d",1200,440],["aud",710,310],["qa",80,500],["online",500,370],["mkt",210,460],["fun",630,330],["eng",280,440],["con",160,500]]];
+// ---- v3.1: reseñas variadas ----
+const REV2={
+ open:{hi:['Esto es lo que pasa cuando un estudio sabe exactamente qué quiere hacer.','Hacía años que un juego de {g} no nos tenía tan atrapados.','Una joya que vas a recordar por años.','Imprescindible.','Juego de fin de semana entero, sin culpa.','Desde el primer minuto se siente especial.','Así se hacen los videojuegos.','No pudimos soltar el control.'],
+  mid:['Cumple, divierte y no se complica.','Un juego de {g} correcto con destellos de algo más.','Tiene momentos muy buenos y otros que se olvidan.','Buen rato garantizado, sin grandes sorpresas.','Sólido, aunque le faltó un poco de ambición.','Se deja jugar y se disfruta a ratos.','Ni obra maestra ni decepción.','Le falta una vuelta de tuerca para brillar.'],
+  lo:['Se nota la prisa por todos lados.','Hay una buena idea enterrada bajo muchos problemas.','Difícil de recomendar a precio completo.','Ni los fans más fieles lo van a salvar.','Esperábamos mucho más.','Un juego de {g} que no sabe qué quiere ser.','Lo jugamos para que tú no tengas que hacerlo.','Quizá en oferta, y solo quizá.']},
+ good:{div:['La jugabilidad engancha como pocas.','Los controles responden de maravilla.','Cada partida pide "una más".','El ritmo está perfectamente medido.'],
+  cre:['El mundo de {t} tiene muchísima personalidad.','La historia sorprende de verdad.','Se nota el cariño en cada personaje.','Las ideas son frescas y valientes.'],
+  gra:['Visualmente es una delicia.','El arte se queda en la memoria.','Cada escenario parece una postal.','Se ve mejor de lo que esperábamos en {p}.'],
+  son:['La música es de las que tarareas días después.','El sonido envuelve por completo.','La banda sonora eleva cada momento.','Los efectos de sonido son puro gusto.']},
+ bad:{div:['La jugabilidad se siente plana.','Los controles son torpes.','Se vuelve repetitivo muy rápido.','Hay tramos que dan sueño.'],
+  cre:['La historia no despega.','El mundo de {t} se siente genérico.','Los personajes no dejan huella.','Todo suena a algo que ya jugamos.'],
+  gra:['Visualmente se queda corto.','Los gráficos se ven de otra época.','El arte es inconsistente.','Le falta pulido visual.'],
+  son:['La música pasa sin pena ni gloria.','El sonido es plano.','Terminamos jugando sin volumen.','La banda sonora cansa rápido.']},
+ ctx:{techHi:['Técnicamente está adelantado a su época.','Lo que logra en {p} es impresionante.'],techLo:['Técnicamente se ve anticuado.','El público ya espera más tecnología que esto.'],
+  feat:['{f} le da otra dimensión al juego.','Se agradece {f}.','{f} está muy bien integrado.'],
+  bugs:['Los bugs arruinan la experiencia.','Ojo: llega con varios errores.','Se cerró dos veces durante nuestra prueba.','Necesita un parche urgente.'],
+  clean:['Ni un solo error en nuestra prueba.','Pulido de principio a fin.'],
+  comboHi:['Mezclar {g} con {t} fue una idea brillante.','{t} y {g} se llevan de maravilla.'],comboLo:['{t} y {g} no terminan de cuajar.','La mezcla de {g} con {t} es rara, y no en el buen sentido.'],
+  seqHi:['Como secuela, supera a la original.','La saga está en su mejor momento.'],seqLo:['Se siente como más de lo mismo.','La saga empieza a mostrar cansancio.'],
+  rem:['Un remaster que respeta al original.','Volver a este clásico fue un gusto.']},
+ close:{hi:['Corre por él.','Candidato al Juego del Año.','Imperdible.','Un clásico instantáneo.'],mid:['Vale la pena si te gusta el género.','Para fans de {g}.','Una compra segura en oferta.'],lo:['Mejor espera.','Pásale de largo.','Ojalá la secuela aprenda.']}};
+// cómo escribe cada crítico: cuántas frases y si cierra con frase final
+const CRIT_STYLE=[{n:3,close:1},{n:2,close:0,tech:1},{n:1,close:1},{n:3,close:0}];
