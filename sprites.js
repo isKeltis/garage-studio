@@ -19,6 +19,7 @@ const SPR=(()=>{
   Rr(5,34+hy,4,3,sk);Rr(27,34+hy,4,3,sk);Rr(8,35+hy,1,2,skD);Rr(30,35+hy,1,2,skD);
   // torso
   Rr(10,21,16,1,sh);Rr(9,22,18,1,sh);Rr(8,23,20,17,sh);
+  if(L.suit){Rr(14,21,8,19,'#f3f0ff');Rr(17,22,2,2,'#c21f2f');Rr(17,24,2,11,'#e0483e');P(18,35,'#c21f2f');Rr(13,21,1,10,shade(sh,.25));Rr(22,21,1,10,shade(sh,.25));P(17,30,'#ffd23f')}
   if(L.blz){const ck=shade(sh,.12);for(let y=22;y<40;y++)for(let x=8;x<28;x++)if(x%2===0&&y%2===0&&g[y][x]===sh)P(x,y,ck);Rr(14,21,8,19,'#121216');Rr(13,21,2,8,shD);Rr(21,21,2,8,shD);Rr(14,29,1,11,shD);Rr(21,29,1,11,shD);P(17,32,'#3a3a44');P(17,36,'#3a3a44');P(11,25,'#c9ced6');Rr(15,21,6,2,skD)}
   else{Rr(23,23,5,17,shD);Rr(9,23,2,15,shL);Rr(15,21,6,2,sk);Rr(16,23,4,1,sk);Rr(17,24,2,1,sk);Rr(15,21,6,1,skD)}
   // cuello y cabeza
@@ -55,7 +56,7 @@ const SPR=(()=>{
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   for(let y=0;y<H;y++)for(let i=0;i<W;i++)if(o[y][i]){x.fillStyle=o[y][i];x.fillRect(i,y,1,1)}
   return c}
- const key=L=>[L.skin,L.hair,L.shirt,L.hs,L.acc,L.cap,L.mst,L.blz].join('|');
+ const key=L=>[L.skin,L.hair,L.shirt,L.hs,L.acc,L.cap,L.mst,L.blz,L.suit].join('|');
  function frames(L){const k=key(L);if(!cache[k])cache[k]=[draw(L,0,0),draw(L,1,0),draw(L,0,1)];return cache[k]}
  // avatar para la interfaz: el personaje solo, escalado sin suavizado
  function url(L){const k='u'+key(L);if(!cache[k]){const s=4,c=document.createElement('canvas');c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(frames(L)[0],0,0,W*s,H*s);cache[k]=c.toDataURL()}return cache[k]}

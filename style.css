@@ -290,3 +290,15 @@ input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:10px;bo
 .achpop .md{width:46px;height:46px;font-size:22px}.achpop small{display:block;color:var(--acc);font-weight:800}.achpop b{font:700 18px "Pixelify Sans"}
 @keyframes achin{0%{transform:translate(-50%,-120px)}10%,85%{transform:translate(-50%,0)}100%{transform:translate(-50%,-120px)}}
 [hidden]{display:none!important}
+/* v3.3 */
+button.medal{font:inherit;color:inherit;cursor:pointer;width:100%;display:block}
+button.medal:active{transform:scale(.96)}
+.achd .medal.big{border:0;background:none;opacity:1;padding:0;margin:0 auto 8px}
+.achd .medal.big .md{width:96px;height:96px;font-size:48px;margin:0 auto}
+.achd .medal.big:not(.on){opacity:.6}
+.pnotes{background:#0c0f26;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;text-align:left;font:13px/1.45 "IBM Plex Mono",ui-monospace,monospace;color:#b8f5c8}
+.pnotes b{display:block;color:#fff;margin-bottom:4px;font-family:inherit}
+.pnotes ul{margin:0;padding-left:18px}.pnotes li{margin:2px 0}
+.inp{width:100%;box-sizing:border-box;background:#0c0f26;border:2px solid var(--line);border-radius:10px;color:#fff;font:600 16px "Pixelify Sans";padding:10px 12px;margin:4px 0 6px}
+.tier{font-size:10px;padding:1px 5px;border-radius:6px;margin-left:4px;vertical-align:middle;background:#ffffff18;color:var(--mut)}
+.decflip{display:none;position:absolute;left:96px;top:8px;z-index:4;padding:8px 14px;border-radius:10px;background:#2fd4c4;color:#1b1b1f;font-weight:800}.scene.editing .decflip{display:block}
