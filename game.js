@@ -77,38 +77,51 @@ function loadSlot(n){const s=store.get(slotKey(n));if(!s||s.v!==2)return false;S
 const IMG={};const SC=2.8;
 // escritorio por oficina: ancho dibujado, punto de apoyo (fracción) y dónde se sienta el personaje
 const DESK=[{img:'desk0',chair:'chair0',dw:250,ax:.5,ay:.74,cx:.42,cy:.34},{img:'desk1',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.68,cy:.36},{img:'desk2',chair:'chair1',dw:240,ax:.5,ay:.72,cx:.72,cy:.36},{img:'desk3',chair:'chair0',dw:235,ax:.5,ay:.72,cx:.8,cy:.42}];
-function deskPos(i){const o=OFFICES[S.office],[ni,nj]=o.g,ii=i%ni-(ni-1)/2,jj=Math.floor(i/ni)-(nj-1)/2;return [o.c[0]+(ii-jj)*o.s,o.c[1]+(ii+jj)*o.s/2]}
+const offK=o=>ROOM.L(o).TW*1.55/250;
+function deskOrigin(o){const [N,M]=ROOM.DIMS[o],[ni,nj]=OFFICES[o].g;return [Math.max(2,N-(ni*3-1)-1),Math.max(2,M-(nj*3-1)-1)]}
+function deskTile(i,o){o=o??S.office;const [ni]=OFFICES[o].g,[i0,j0]=deskOrigin(o);return [i0+(i%ni)*3,j0+Math.floor(i/ni)*3]}
+function deskPos(i){const [a,b]=deskTile(i);return ROOM.pt(S.office,a+1,b+1)}
+function deskBusy(o,ti,tj){const cap=OFFICES[o].cap;for(let i=0;i<cap;i++){const [a,b]=deskTile(i,o);if(ti>=a-.01&&ti<a+2&&tj>=b-.01&&tj<b+2)return true}return false}
+// lugares para muebles y mejoras: pegados a las paredes y sin chocar con escritorios
+const DEC_W={plant:.8,coffee:1.05,sofa:1.25,arcade:.85,vend:.85,troph:.9};
+function slotsFor(o){const [N,M]=ROOM.DIMS[o],out=[],seen=new Set(),add=(i,j)=>{const k=i+','+j;if(i<0||j<0||i>=N||j>=M||seen.has(k)||deskBusy(o,i,j))return;seen.add(k);out.push([i,j])};
+ add(0,0);for(let k=1;k<Math.max(N,M);k++){add(0,k);add(k,0)}for(let k=1;k<Math.max(N,M);k++){add(1,k);add(k,1)}for(let i=0;i<N;i++)for(let j=0;j<M;j++)add(i,j);return out}
+function layoutItems(o){const [N,M]=ROOM.DIMS[o],sl=slotsFor(o),used=new Set(),take=pref=>{let t=pref&&sl.find(q=>q[0]===pref[0]&&q[1]===pref[1]&&!used.has(q+''));if(!t)t=sl.find(q=>!used.has(q+''));used.add(t+'');return t};
+ const pos={},ov=(S.dtile||{})[o]||{};Object.entries(ov).forEach(([k,v])=>{pos[k]=v;used.add(v+'')});
+ const pref={plant:[0,0],troph:[0,2],sofa:[0,M-3],coffee:[2,0],vend:[4,0],arcade:[N-2,0]};
+ DECOR.forEach(d=>{if((S.decor||{})[d.id]&&!pos[d.id])pos[d.id]=take(pref[d.id])});
+ ['junta','agil','m2d','m3d','aud','qa','online','mkt','fun','eng','con'].forEach(id=>{if(propOn(id)&&!pos['u_'+id])pos['u_'+id]=take(null)});return pos}
 function station(x,px,py,st,f,D){const dk=IMG[D.img],ch=IMG[D.chair];if(!dk||!dk.complete||!dk.naturalWidth)return;
- const K=OFFICES[S.office].k||1,SC=2.8*K,dw=D.dw*K,dh=dw*dk.naturalHeight/dk.naturalWidth,dx=px-dw*D.ax,dy=py-dh*D.ay;
+ const K=offK(S.office),SC=2.8*K,dw=D.dw*K,dh=dw*dk.naturalHeight/dk.naturalWidth,dx=px-dw*D.ax,dy=py-dh*D.ay;
  const cx=dx+dw*D.cx,cy=dy+dh*D.cy;// cy = altura de las manos del personaje
  const sw=SPR.W*SC,shh=SPR.H*SC,sx=Math.round(cx-sw/2),sy=Math.round(cy-34*SC+(f===1?SC:0));
  if(ch&&ch.complete&&ch.naturalWidth){const cw=92*K,chh=cw*ch.naturalHeight/ch.naturalWidth;x.drawImage(ch,cx-cw/2,(st?sy+3*SC:cy-chh*.62),cw,chh)}
  if(st){x.imageSmoothingEnabled=false;x.drawImage(SPR.frames(st.look)[f],sx,sy,sw,shh);x.imageSmoothingEnabled=true}
  x.drawImage(dk,dx,dy,dw,dh);return sy}
 function drawScene(){const cv=$('#cv');if(!cv||screen!=='game'||!S)return;const x=cv.getContext('2d');x.imageSmoothingEnabled=true;
- const room=IMG['room'+S.office];x.fillStyle='#0e1233';x.fillRect(0,0,1400,1050);if(room&&room.complete)x.drawImage(room,0,0,1400,1050);
+ x.drawImage(ROOM.render(S.office),0,0);const LY=layoutItems(S.office),TW=ROOM.L(S.office).TW;
  const o=OFFICES[S.office],work=!!(S.proj||S.con)&&S.speed>0,D=DESK[S.office];
  const items=Array.from({length:o.cap},(_,i)=>({i,p:deskPos(i)}));
- DECOR.forEach((d,k)=>{if((S.decor||{})[d.id]){const q=DECOR_POS[S.office][k],o2=((S.dpos||{})[S.office]||{})[d.id];items.push({dec:d.id,p:o2?[o2[0],o2[1]]:[q[0],q[1]],w:q[2]})}});
+ Object.entries(LY).forEach(([k,t])=>{const p=ROOM.pt(S.office,t[0]+.5,t[1]+.62);if(k.startsWith('u_'))items.push({prop:k.slice(2),p});else items.push({dec:k,p,w:TW*(DEC_W[k]||.9)})});
+ if(EDIT&&EDIT.sel&&EDIT.hover){x.setTransform(TW/2,TW/4,-TW/2,TW/4,ROOM.L(S.office).X0,ROOM.L(S.office).Y0);x.fillStyle='rgba(255,210,63,.35)';x.fillRect(EDIT.hover[0],EDIT.hover[1],1,1);x.setTransform(1,0,0,1,0,0)}
  walkTick(work);Object.entries(WALK).forEach(([id,w])=>{items.push({walk:w,p:[w.x,w.y]})});
- (UP_PROPS[S.office]||[]).forEach(([id,x0,y0])=>{if(propOn(id)){const o2=((S.dpos||{})[S.office]||{})['u_'+id];items.push({prop:id,p:o2?[o2[0],o2[1]]:[x0,y0]})}});
  items.sort((a,b)=>a.p[1]-b.p[1]||a.p[0]-b.p[0]);const cel=S.celeb&&frameT<S.celeb;
  for(const it of items){if(it.walk){drawWalker(x,it.walk);continue}if(it.prop){drawProp(x,it.prop,it.p[0],it.p[1]);continue}if(it.dec){const im=IMG['d_'+it.dec];if(im&&im.complete&&im.naturalWidth){const w=it.w,h=w*im.naturalHeight/im.naturalWidth;if(EDIT){x.strokeStyle=EDIT.sel===it.dec?'#ffd23f':'#ffffff88';x.lineWidth=EDIT.sel===it.dec?8:4;x.strokeRect(it.p[0]-w/2-6,it.p[1]-h-6,w+12,h+12)}x.drawImage(im,it.p[0]-w/2,it.p[1]-h,w,h)}continue}
   let st=S.staff[it.i];if(st&&(st.vac>0||WALK[st.id]))st=null;let f=0;if(st){if(work)f=(frameT+it.i)%2;else if((frameT+it.i*7)%23===0)f=2}
   const jy=cel&&st?-((frameT+it.i)%2)*14:0;station(x,it.p[0],it.p[1]+jy,st,f,D)}}
 const WALK={};
 function walkTick(work){const o=OFFICES[S.office];S.staff.forEach((st,i)=>{if(i>=o.cap)return;const w=WALK[st.id];
-  if(!w){if(st.vac>0||S.speed===0)return;if(Math.random()<(work?.003:.02)){const [dx,dy]=deskPos(i),decs=DECOR.map((d,k)=>(S.decor||{})[d.id]?DECOR_POS[S.office][k]:null).filter(Boolean);const t=decs.length&&Math.random()<.7?pick(decs):[dx+R(-260,260),dy+R(-120,80)];WALK[st.id]={st,x:dx,y:dy+8,hx:dx,hy:dy+8,tx:t[0]+R(-40,40),ty:t[1]+R(10,40),ph:'go',wait:0,f:0,em:pick(['☕','🍕','🎮','💬','📱','🥤'])}}return}
+  if(!w){if(st.vac>0||S.speed===0)return;if(Math.random()<(work?.003:.02)){const [dx,dy]=deskPos(i),LY=Object.values(layoutItems(S.office)),[N,M]=ROOM.DIMS[S.office];let tt;if(LY.length&&Math.random()<.75){const q=pick(LY);tt=[clamp(q[0]+.5+(q[0]<1?1:0)+R(-.2,.2),.5,N-.5),clamp(q[1]+.5+(q[1]<1?1:0)+R(-.2,.2),.5,M-.5)]}else tt=[R(.6,N-.6),R(.6,1.4)];const t=ROOM.pt(S.office,tt[0],tt[1]);WALK[st.id]={st,x:dx,y:dy+8,hx:dx,hy:dy+8,tx:t[0],ty:t[1],ph:'go',wait:0,f:0,em:pick(['☕','🍕','🎮','💬','📱','🥤'])}}return}
   w.f++;if(w.ph==='stay'){if(--w.wait<=0){w.ph='back';w.tx=w.hx;w.ty=w.hy}return}
-  const ddx=w.tx-w.x,ddy=w.ty-w.y,d=Math.hypot(ddx,ddy),sp=22*(o.k||1);if(d<sp){w.x=w.tx;w.y=w.ty;if(w.ph==='go'){w.ph='stay';w.wait=RI(12,30)}else delete WALK[st.id]}else{w.x+=ddx/d*sp;w.y+=ddy/d*sp}})}
-function drawWalker(x,w){const K=OFFICES[S.office].k||1,sc=2.5*K,sw=SPR.W*sc,shh=SPR.H*sc,leg=9*sc,step=w.ph==='stay'?0:(w.f%2?1:-1);
+  const ddx=w.tx-w.x,ddy=w.ty-w.y,d=Math.hypot(ddx,ddy),sp=22*offK(S.office);if(d<sp){w.x=w.tx;w.y=w.ty;if(w.ph==='go'){w.ph='stay';w.wait=RI(12,30)}else delete WALK[st.id]}else{w.x+=ddx/d*sp;w.y+=ddy/d*sp}})}
+function drawWalker(x,w){const K=offK(S.office),sc=2.5*K,sw=SPR.W*sc,shh=SPR.H*sc,leg=9*sc,step=w.ph==='stay'?0:(w.f%2?1:-1);
  x.fillStyle='#00000040';x.beginPath();x.ellipse(w.x,w.y,10*sc,3.5*sc,0,0,7);x.fill();
  x.fillStyle='#2b2d42';x.fillRect(w.x-7*sc,w.y-leg+(step>0?-sc:0),5*sc,leg-(step>0?-sc:0));x.fillRect(w.x+2*sc,w.y-leg+(step<0?-sc:0),5*sc,leg-(step<0?-sc:0));
  x.fillStyle='#14141c';x.fillRect(w.x-8*sc,w.y-2*sc+(step>0?-sc:0),6*sc,2*sc);x.fillRect(w.x+2*sc,w.y-2*sc+(step<0?-sc:0),6*sc,2*sc);
  x.imageSmoothingEnabled=false;x.save();if(w.tx<w.x&&w.ph!=='stay'){x.translate(w.x*2,0);x.scale(-1,1)}x.drawImage(SPR.frames(w.st.look)[w.f%2],w.x-sw/2,w.y-leg-shh+3*sc,sw,shh);x.restore();x.imageSmoothingEnabled=true;
  if(w.ph==='stay'){x.font=`${Math.round(26*K)}px sans-serif`;x.textAlign='center';x.fillText(w.em,w.x,w.y-leg-shh-4)}}
 const propOn=id=>id==='eng'?S.engine>=1:id==='con'?!!S.console:!!S.up[id];
-function drawProp(x,id,px,py){const s=(OFFICES[S.office].k||1)*1.15,R2=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(px+a*s,py+b*s,w*s,h*s)},T=(t,a,b,sz,c)=>{x.fillStyle=c;x.font=`800 ${Math.round(sz*s)}px Nunito,sans-serif`;x.textAlign='center';x.fillText(t,px+a*s,py+b*s)};
+function drawProp(x,id,px,py){const s=ROOM.L(S.office).TW/105,R2=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(px+a*s,py+b*s,w*s,h*s)},T=(t,a,b,sz,c)=>{x.fillStyle=c;x.font=`800 ${Math.round(sz*s)}px Nunito,sans-serif`;x.textAlign='center';x.fillText(t,px+a*s,py+b*s)};
  x.fillStyle='#0000004d';x.beginPath();x.ellipse(px,py,46*s,12*s,0,0,7);x.fill();
  if(EDIT&&EDIT.sel==='u_'+id){x.strokeStyle='#ffd23f';x.lineWidth=8;x.strokeRect(px-60*s,py-150*s,120*s,156*s)}else if(EDIT){x.strokeStyle='#ffffff66';x.lineWidth=4;x.strokeRect(px-60*s,py-150*s,120*s,156*s)}
  if(id==='junta'){R2(-55,-120,110,70,'#f4f6fb');R2(-55,-120,110,6,'#9aa3c7');R2(-48,-108,40,4,'#ff5a4e');R2(-48,-98,60,4,'#2f9be0');R2(-48,-88,30,4,'#3aa65a');R2(-10,-80,30,20,'#ffd23f');R2(-50,-50,4,50,'#5b6086');R2(46,-50,4,50,'#5b6086')}
@@ -121,7 +134,7 @@ function drawProp(x,id,px,py){const s=(OFFICES[S.office].k||1)*1.15,R2=(a,b,w,h,
  if(id==='fun'){R2(-35,-110,70,110,'#7d3fa0');R2(-28,-100,56,40,'#0d1130');R2(-24,-96,48,32,(frameT%2)?'#2fd4c4':'#ff5fa8');R2(-25,-50,50,14,'#4a2463');R2(-10,-47,6,6,'#ff5a4e');R2(6,-47,6,6,'#ffd23f');T('LAB',0,-66,13,'#fff')}
  if(id==='eng'){R2(-34,-140,68,140,'#141833');R2(-28,-132,56,100,'#1d2550');const g=(frameT%6)/6;R2(-14,-104,28,28,`rgba(47,212,196,${.5+g*.5})`);R2(-28,-28,56,20,'#2c3358');T('v'+S.engine,0,-14,16,'#ffd23f');T('⚙',0,-84,22,'#fff')}
  if(id==='con'){R2(-40,-40,80,40,'#2a2f55');R2(-44,-44,88,8,'#3b4276');R2(-30,-80,60,36,'#e8ecf7');R2(-30,-60,60,6,'#ff5a4e');R2(-6,-74,12,6,'#2fd4c4');T((S.console.n||'').slice(0,12),0,-90,13,'#ffd23f')}}
-function bubble(i,t,c,delay){setTimeout(()=>{const b=$('#bubs');if(!b||!S.staff[i]||i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const e=document.createElement('span');e.className='bub '+c;e.textContent=t;e.style.left=(px/14)+'%';e.style.top=((py-215)/10.5)+'%';b.appendChild(e);setTimeout(()=>e.remove(),1350)},delay??i*140)}
+function bubble(i,t,c,delay){setTimeout(()=>{const b=$('#bubs');if(!b||!S.staff[i]||i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const e=document.createElement('span');e.className='bub '+c;e.textContent=t;e.style.left=(px/14)+'%';e.style.top=((py-215*offK(S.office))/10.5)+'%';b.appendChild(e);setTimeout(()=>e.remove(),1350)},delay??i*140)}
 
 /* ---------- simulación ---------- */
 const devLen=i=>Math.round(SIZES[i].len*Math.min(1.8,1+.035*(year()-1)));
@@ -630,10 +643,11 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.al!=null&&S&&S.proj){const ph=S.proj.phSet,al=S.proj.alloc[ph];al[+t.dataset.al]=+t.value;const tot=al.reduce((a,b)=>a+b)||1;al.forEach((v,j)=>{const el=$('#alv'+j);if(el)el.textContent=Math.round(v/tot*100)+'%'})}});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 let EDIT=null;
-function decorAt(x,y){let best=null;(UP_PROPS[S.office]||[]).forEach(([id,x0,y0])=>{if(!propOn(id))return;const o2=((S.dpos||{})[S.office]||{})['u_'+id],px=o2?o2[0]:x0,py=o2?o2[1]:y0,dd=Math.hypot(px-x,(py-60)-y);if(dd<110&&(!best||dd<best.d))best={d:dd,id:'u_'+id}});DECOR.forEach((d,k)=>{if(!(S.decor||{})[d.id])return;const q=DECOR_POS[S.office][k],o2=((S.dpos||{})[S.office]||{})[d.id],px=o2?o2[0]:q[0],py=o2?o2[1]:q[1],dd=Math.hypot(px-x,(py-60)-y);if(dd<130&&(!best||dd<best.d))best={d:dd,id:d.id}});return best&&best.id}
+function decorAt(x,y){const [ti,tj]=ROOM.toTile(S.office,x,y+20),LY=layoutItems(S.office);let best=null;Object.entries(LY).forEach(([k,t])=>{const dd=Math.hypot(t[0]+.5-ti,t[1]+.5-tj);if(dd<1.1&&(!best||dd<best.d))best={d:dd,id:k}});return best&&best.id}
 $('#cv').addEventListener('click',e=>{if(!S||modal)return;if(camMoved){camMoved=false;return}
  if(EDIT){const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1400,y=(e.clientY-r.top)/r.height*1050;const hit=decorAt(x,y);
-  if(hit&&hit!==EDIT.sel){EDIT.sel=hit;sfx('click')}else if(EDIT.sel){S.dpos=S.dpos||{};S.dpos[S.office]=S.dpos[S.office]||{};S.dpos[S.office][EDIT.sel]=[Math.round(x),Math.round(y+40)];EDIT.sel=null;sfx('coin');save()}drawScene();return}const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1400,y=(e.clientY-r.top)/r.height*1050;let best=null;S.staff.forEach((st,i)=>{if(i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const dd=Math.hypot(px-x,(py-70)-y);if(dd<120&&(!best||dd<best.d))best={d:dd,st}});if(best){audio();sfx('click');personId=best.st.id;openSheet('person')}});
+  const [ti,tj]=ROOM.toTile(S.office,x,y).map(Math.floor);if(hit&&hit!==EDIT.sel){EDIT.sel=hit;sfx('click')}else if(EDIT.sel){const LY=layoutItems(S.office),taken=Object.entries(LY).some(([k,t])=>k!==EDIT.sel&&t[0]===ti&&t[1]===tj);if(!ROOM.inside(S.office,ti,tj)||deskBusy(S.office,ti,tj)||taken){toast('Ahí no cabe: elige una loseta libre');sfx('bad')}else{S.dtile=S.dtile||{};S.dtile[S.office]=S.dtile[S.office]||{};Object.assign(S.dtile[S.office],LY);S.dtile[S.office][EDIT.sel]=[ti,tj];EDIT.sel=null;sfx('coin');save()}}drawScene();return}const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1400,y=(e.clientY-r.top)/r.height*1050;let best=null;S.staff.forEach((st,i)=>{if(i>=OFFICES[S.office].cap)return;const [px,py]=deskPos(i);const dd=Math.hypot(px-x,(py-70*offK(S.office))-y);if(dd<120&&(!best||dd<best.d))best={d:dd,st}});if(best){audio();sfx('click');personId=best.st.id;openSheet('person')}});
+$('#cv').addEventListener('pointermove',e=>{if(!EDIT||!EDIT.sel)return;const r=e.currentTarget.getBoundingClientRect();EDIT.hover=ROOM.toTile(S.office,(e.clientX-r.left)/r.width*1400,(e.clientY-r.top)/r.height*1050).map(Math.floor)});
 const CAM={z:1,x:0,y:0},PTR=new Map();let camMoved=false,pinch0=null,drag0=null;
 function camApply(){const sc=$('#scene'),c=$('#cam');if(!sc||!c)return;const w=sc.clientWidth,h=sc.clientHeight;CAM.z=clamp(CAM.z,1,2.6);CAM.x=clamp(CAM.x,w*(1-CAM.z),0);CAM.y=clamp(CAM.y,h*(1-CAM.z),0);c.style.transform=`translate(${CAM.x}px,${CAM.y}px) scale(${CAM.z})`}
 function camZoom(f,cx,cy){const z0=CAM.z,z=clamp(z0*f,1,2.6);CAM.x=cx-(cx-CAM.x)*z/z0;CAM.y=cy-(cy-CAM.y)*z/z0;CAM.z=z;camApply()}
@@ -649,7 +663,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S&&scre
 $('#press').addEventListener('click',()=>{audio();started=true;$('#press').hidden=true;$('#tmenu').hidden=false;titleMenu();music('title');sfx('coin')});
 
 /* ---------- arranque ---------- */
-{const list=['logo','key','room0','room1','room2','room3','desk0','desk1','desk2','desk3','chair0','chair1','d_plant','d_coffee','d_sofa','d_arcade','d_vend','d_troph'];let n=0;const t0=Date.now();
+{const list=['logo','key','desk0','desk1','desk2','desk3','chair0','chair1','d_plant','d_coffee','d_sofa','d_arcade','d_vend','d_troph'];let n=0;const t0=Date.now();
  const done=()=>{const go=()=>{const b=$('#boot');b.classList.add('out');setTimeout(()=>{show('title')},500)};const wait=Math.max(0,2600-(Date.now()-t0));setTimeout(go,wait)};
  list.forEach(k=>{const i=new Image();i.onload=i.onerror=()=>{n++;$('#loadBar').style.width=(n/list.length*100)+'%';$('#loadTxt').textContent=n<list.length?`Cargando… ${n}/${list.length}`:'Listo';if(n===list.length)done()};i.src='img/'+k+'.webp';IMG[k]=i})}
 setInterval(()=>{if(screen!=='game'||!S)return;frameT++;drawScene();const tf=$('#tfill');if(modal||!S.speed||S.over){return}acc+=160;const per=[0,3000,1500,650][S.speed];if(tf)tf.style.width=Math.min(100,acc/per*100)+'%';if(acc>=per){acc=0;week();const hd=$('#cal');if(hd){hd.classList.remove('flash');void hd.offsetWidth;hd.classList.add('flash')}}},160);
