@@ -400,7 +400,7 @@ function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=findPlat(
  const gx=GFX.find(x=>x.id===P.gfx)||GFX[1],fs=(P.feat||[]).map(id=>FEAT.find(x=>x.id===id)).filter(Boolean),tech=gx.tech+fs.reduce((a,x)=>a+x.tech,0),texp=TECH_EXP(year());
  const alignMul=.55+.6*align*align,techMul=clamp(1+.07*(tech-texp),.65,1.2),featMul=fs.reduce((m,f)=>m*(f.g.includes(P.genre)?1.06:1.01)*((S.engFeat||[]).includes(f.id)?1.03:1),1);
  const hits=S.games.filter(x=>!x.rem&&!x.acq).slice(-4).filter(x=>x.total>=30).length;
- const q=KEYS.reduce((a,k,i)=>a+P.pts[k]*g[2][i],0)/g[2].reduce((a,b)=>a+b)*4*(1+.08*(P.more||0))*(1-.08*(P.cut||0))*(1-.06*(P.rush||0))*alignMul*techMul*featMul,ys=sz.t*(1+.13*(year()-1)),bar=Math.max(1+.12*hits,(S.bestN||0)*.8)*(S.spot>S.w?1.05:1),target=ys*bar,r=q/target;P.qn=q/ys;
+ const q=KEYS.reduce((a,k,i)=>a+P.pts[k]*g[2][i],0)/g[2].reduce((a,b)=>a+b)*4*(1+.08*(P.more||0))*(1-.08*(P.cut||0))*(1-.06*(P.rush||0))*alignMul*techMul*featMul,ys=sz.t*(1+.13*(year()-1)),bar=barOf(hits),target=ys*bar,r=q/target;P.qn=q/ys;
  const hidden=Math.round(P.hb||0);P.bugs+=hidden;
  const c=comboOf(P.genre,P.theme);const last=S.games[S.games.length-1];let rep=0,notes=[];
  if(hidden>0)notes.push(`Tras el lanzamiento los jugadores encontraron ${hidden} bugs que nadie había visto.`);if(tech<texp)notes.push(`Se ve anticuado: el público ya espera más tecnología.`);if(tech>texp+1)notes.push('La tecnología impresiona: está adelantado a su época.');if(align>=.93)notes.push('El equipo puso el esfuerzo justo donde el género lo pide.');else if(align<.7)notes.push('El esfuerzo se fue a lo que menos le importa a este género.');if(hits>=2)notes.push('Después de tantos éxitos, la crítica te exige más.');if(S.spot>S.w)notes.push('Después del GOTY, todos esperan una obra maestra.');if((S.bestN||0)*.8>1+.12*hits&&r<1)notes.push('La crítica lo compara con tu mejor juego… y sale perdiendo.');
@@ -410,8 +410,8 @@ function release(){const P=S.proj,sz=SIZES[P.size],g=genre(P.genre),pl=findPlat(
  if(prev){if(S.w-prev.w<48){seqMod-=.6;notes.push('Secuela apresurada: salió muy pronto.')}const pf=prev.feat||[],innov=fs.filter(f=>!pf.includes(f.id)).length+((GFX.find(x=>x.id===prev.gfx)||GFX[1]).tech<gx.tech?2:0);if(innov<2){seqMod-=.6;notes.push('La secuela no innova: es más de lo mismo.')}else if(innov>=4){seqMod+=.4;notes.push('La secuela se reinventa y sorprende.')}}
  const remOf=P.rem?S.games.find(x=>x.id===P.rem):null;if(remOf){seqMod+=.3;notes.push(`Los fans de ${remOf.name} celebran el regreso.`)}
  if(P.genre===KEL_G&&P.theme===KEL_T&&!kel)seqMod-=1;
- const base=10*(1-Math.exp(-1.2*r))+[-2,-.5,.5,1.3][c]+(pl.fav.includes(P.genre)?.4:0)-Math.min(4.5,P.bugs/(target*.03))-rep+seqMod;
- let score=clamp(base,1,10-Math.min(3,P.bugs*.12));if(P.bugs>=8)notes.push(`Los ${P.bugs} bugs no pasaron desapercibidos para la crítica.`);if(prev&&score<prev.total/4-1){score=clamp(score-.4,1,10);notes.push('No supera a la entrega anterior.')}
+ const base=10*(1-Math.exp(-1.2*r))+[-2,-.5,.5,1.3][c]+(pl.fav.includes(P.genre)?.4:0)-bugHit(P.bugs,sz)[0]-rep+seqMod;
+ let score=clamp(base,1,bugHit(P.bugs,sz)[1]);if(P.bugs>=6*sz.bug)notes.push(`Los ${P.bugs} bugs no pasaron desapercibidos para la crítica.`);if(prev&&score<prev.total/4-1){score=clamp(score-.4,1,10);notes.push('No supera a la entrega anterior.')}
  const sc=CRITICS.map(()=>clamp(Math.round(score+R(-1.5,1.5)),1,10)),total=sc.reduce((a,b)=>a+b),avg=total/4;
  const rat=KEYS.map(k=>P.pts[k]+1),rm=rat.reduce((a,b)=>a+b)/4;const sub={};KEYS.forEach((k,i)=>sub[k]=clamp(Math.round(avg+2.5*(rat[i]/rm-1)+R(-.7,.7)),1,10));
  const cty=country();const local=cty.g.includes(P.genre)||cty.t.includes(P.theme);
@@ -470,11 +470,15 @@ function render(){if(!S||screen!=='game')return;
  $('#stat').innerHTML=h;$('#tick').textContent=S.log}
 function chartPos(g){const ch=chart();const i=ch.findIndex(x=>x.id===g.id);return i<0?0:i+1}
 function chart(){return [...S.games,...S.rgames].filter(g=>g.age>0&&g.age<=16&&g.lw>0).sort((a,b)=>b.lw-a.lw).slice(0,10)}
+// barra de la crítica y castigo por bugs, compartidos por la reseña real y el playtest
+function barOf(hits){return Math.max(1+.12*hits,(S.bestN||0)*.8)*(S.spot>S.w?1.05:1)}
+function bugHit(b,sz){const x=Math.max(0,b-2*sz.bug)/sz.bug;return [Math.min(3.5,x*.15),10-Math.min(3,x*.12)]}
+function seqHit(P){const prev=P.seq?S.games.find(x=>x.id===P.seq):null;let m=0;if(prev){if(S.w-prev.w<48)m-=.6;const pf=prev.feat||[],gx=GFX.find(x=>x.id===P.gfx)||GFX[1],innov=(P.feat||[]).filter(f=>!pf.includes(f)).length+((GFX.find(x=>x.id===prev.gfx)||GFX[1]).tech<gx.tech?2:0);if(innov<2)m-=.6;else if(innov>=4)m+=.4}else{const last=S.games[S.games.length-1];if(last&&last.genre===P.genre)m-=last.theme===P.theme?1.2:.3}return m}
 function estScore(P){const g=genre(P.genre),sz=SIZES[P.size],AW=AREA_W[P.genre]||Array(9).fill(.6);let align=0,n=0;for(let ph=0;ph<=phaseOf(P);ph++){const al=(P.alloc||[])[ph]||[34,33,33],ta=al.reduce((a,b)=>a+b)||1,w=AW.slice(ph*3,ph*3+3),tw=w.reduce((a,b)=>a+b);align+=1-.5*al.reduce((a,v,j)=>a+Math.abs(v/ta-w[j]/tw),0);n++}align/=n;
  const gx=GFX.find(x=>x.id===P.gfx)||GFX[1],fs=(P.feat||[]).map(id=>FEAT.find(x=>x.id===id)).filter(Boolean),tech=gx.tech+fs.reduce((a,x)=>a+x.tech,0),hits=S.games.filter(x=>!x.rem).slice(-4).filter(x=>x.total>=30).length;
  const q=KEYS.reduce((a,k,i)=>a+P.pts[k]*g[2][i],0)/g[2].reduce((a,b)=>a+b)*4*(1+.08*(P.more||0))*(1-.08*(P.cut||0))*(.55+.6*align*align)*clamp(1+.07*(tech-TECH_EXP(year())),.65,1.2)*fs.reduce((m,f)=>m*(f.g.includes(P.genre)?1.06:1.01),1);
- const fr=Math.max(.15,P.wk/P.len),target=sz.t*(1+.13*(year()-1))*(1+.15*hits),r=q/fr/target;
- const base=10*(1-Math.exp(-1.2*r))+[-2,-.5,.5,1.3][comboOf(P.genre,P.theme)]-Math.min(3,P.bugs/(target*.04));return Math.round(clamp(base,1,10)*4)}
+ const fr=Math.max(.15,P.wk/P.len),target=sz.t*(1+.13*(year()-1))*barOf(hits),r=q/fr/target;
+ const bh=bugHit(P.bugs,sz),base=10*(1-Math.exp(-1.2*r))+[-2,-.5,.5,1.3][comboOf(P.genre,P.theme)]+(findPlat(P.plat).fav.includes(P.genre)?.4:0)-bh[0]+seqHit(P);return Math.round(clamp(base,1,bh[1])*4)}
 const devCost=a=>{const y=1+.1*(year()-1);if(a.id==='pizza')return Math.round(250*S.staff.length*y/50)*50;return Math.round((SIZES[S.proj.size].cost*a.c+(a.id==='free'?2500:0))*y/100)*100};
 function sheetDev(){const P=S.proj;if(!P)return head('Decisiones')+'<p>No hay juego en desarrollo.</p>';const ph=phaseOf(P);P.tested=P.tested||[];
  return head('Decisiones')+`<p class="note">${esc(P.name)} · Etapa ${ph+1} · faltan ${P.len-P.wk} semanas. Cada decisión cambia el juego.</p>`+DEVACT.map(a=>{const c=devCost(a);let dis='',lab='Hacer';
@@ -696,7 +700,7 @@ document.addEventListener('click',e=>{audio();const t=e.target.closest('button')
  if(d.rt){resTab=d.rt;$('#sheet').scrollTop=0;return drawSheet()}
  if(d.at){achTab=d.at;$('#sheet').scrollTop=0;return drawSheet()}
  if(d.dv){const P=S.proj,a=DEVACT.find(x=>x.id===d.dv);if(!P||!a)return;const c=devCost(a);if(S.money<c)return;S.money-=c;const ph=phaseOf(P);P.tested=P.tested||[];
-  if(a.id==='test'){P.tested[ph]=1;P.bugs=Math.round(P.bugs*.7);P.est=estScore(P);log(`Playtest: los jugadores le darían como ${P.est}/40 si saliera así.`)}
+  if(a.id==='test'){P.tested[ph]=1;P.bugs=Math.round(P.bugs*.7);P.est=estScore(P);log(`Playtest: la crítica le daría como ${P.est}/40 si saliera así, con ${Math.round(P.bugs)} bugs a la vista. Ojo: siempre hay bugs que nadie ha encontrado.`)}
   if(a.id==='more'){P.more=(P.more||0)+1;P.len+=2;log('Ampliaste el juego: más contenido, dos semanas más.')}
   if(a.id==='cut'){P.cut=(P.cut||0)+1;P.len-=2;log('Recortaste contenido: sale dos semanas antes.')}
   if(a.id==='free'){P.free=4;P.freeQ=Math.round(S.staff.reduce((x,p)=>x+avgSt(p),0)/S.staff.length+10);log('Un freelance se une al proyecto por 4 semanas.')}
