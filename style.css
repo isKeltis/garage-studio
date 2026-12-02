@@ -334,5 +334,15 @@ button.medal:active{transform:scale(.96)}
 .credroll small{display:block;color:var(--mut);font-size:13px}
 .credroll .fin{margin:60px 0 40px;font:400 16px "Silkscreen";color:#4fd879}
 #boot{position:relative;overflow:hidden}
-.g13wrap .g13{mix-blend-mode:screen}
 .g13wrap{position:relative}.g13wrap::before{content:"";position:absolute;left:50%;top:40%;width:120%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#ff5a3c22,#0000 60%);pointer-events:none}
+
+/* v3.5 menú de título estilo arcade */
+.tmenu{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0 0 2vh!important;gap:4px!important;align-items:center;position:relative}
+.tmenu::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,#0d1130e6 0,#0d1130b3 40%,#0d113000 70%);pointer-events:none;z-index:-1}
+.tmenu .mi{position:relative;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;padding:6px 34px!important;font:400 22px "Silkscreen",monospace!important;letter-spacing:2px;color:#fff;text-transform:uppercase;text-shadow:3px 3px 0 #1b1030,-2px 0 0 #1b1030,2px 0 0 #1b1030,0 -2px 0 #1b1030,0 2px 0 #1b1030;transition:color .12s,transform .12s}
+.tmenu .mi small{display:block;font:700 13px Nunito!important;letter-spacing:0;text-transform:none;color:#c9c6ee;text-shadow:0 1px 3px #000;margin-top:2px}
+.tmenu .mi.on{color:#ffd23f;transform:scale(1.06)}
+.tmenu .mi.on::before{content:"";position:absolute;left:4px;top:13px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffd23f 50%,#c98a00);box-shadow:0 0 10px #ffd23f99;animation:coinspin 1s steps(4) infinite}
+@keyframes coinspin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+.tmenu .mi:active{transform:scale(.97)}
+.tbg::after{background:linear-gradient(#0d1130cc,#0d113000 38%,#0d1130aa 58%,#0d1130f2 78%,#0d1130)!important}

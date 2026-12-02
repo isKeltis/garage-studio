@@ -656,8 +656,9 @@ function wizRead(){const a=$('#wStudio');if(a)wiz.studio=a.value.trim().slice(0,
 
 /* ---------- pantallas ---------- */
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));screen=id}
-function titleMenu(){const last=store.get('ic-last'),ls=last?store.get(slotKey(last)):null,ok=ls&&ls.v===2&&!ls.over;let av='';try{av=ok?SPR.url(ls.staff[0].look):''}catch(e){}
- $('#tmenu').innerHTML=`${ok?`<button class="cont" data-act="cont">${av?`<img src="${av}" alt="">`:''}<span><b>Continuar</b><small>${esc(ls.name)} · Año ${Math.floor(ls.w/48)+1} · ${$$(ls.money)}</small></span></button>`:''}<div class="grid"><button class="${ok?'':'y'}" data-act="newgame"><i>✚</i>Nueva partida</button><button data-open="load"><i>💾</i>Cargar</button><button data-open="opts"><i>⚙️</i>Opciones</button><button data-open="cred"><i>⭐</i>Créditos</button></div>`}
+function titleMenu(){const last=store.get('ic-last'),ls=last?store.get(slotKey(last)):null,ok=ls&&ls.v===2&&!ls.over;
+ $('#tmenu').innerHTML=`${ok?`<button class="mi on" data-act="cont">Continuar<small>${esc(ls.name)} · Año ${Math.floor(ls.w/48)+1} · ${$$(ls.money)}</small></button>`:''}<button class="mi${ok?'':' on'}" data-act="newgame">Nueva partida</button><button class="mi" data-open="load">Cargar</button><button class="mi" data-open="opts">Opciones</button><button class="mi" data-open="cred">Créditos</button>`;
+ $('#tmenu').querySelectorAll('.mi').forEach(b=>{const f=()=>{$('#tmenu').querySelectorAll('.mi').forEach(x=>x.classList.toggle('on',x===b))};b.addEventListener('pointerenter',f);b.addEventListener('pointerdown',f)})}
 function goTitle(){show('title');titleMenu();music(started?'title':null)}
 let started=false;
 function enterGame(){Object.keys(WALK).forEach(k=>delete WALK[k]);walkO=-1;close(true);show('game');deskKey='';music('game');render();drawScene();if(S.over)return gameOver();if(S.games.length&&(!S.lastBackup||Date.now()-S.lastBackup>7*864e5))setTimeout(()=>toast('Respalda tu partida: Menú > Copiar código'),1500)}
