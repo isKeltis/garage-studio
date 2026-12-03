@@ -381,3 +381,14 @@ select.inp{appearance:auto}
 .spd button[data-spd="0"]{font-size:22px!important;line-height:1}
 .cerskip{position:static!important;display:block;margin:10px auto 0;background:none!important;border:0!important;color:var(--mut)!important;font:700 14px Nunito!important;text-decoration:underline;text-underline-offset:3px;padding:6px 12px!important}
 .cerprog{text-align:center;font:400 10px "Silkscreen";letter-spacing:1px;color:#ffffff66;margin:6px 0 0}
+.cerlinks{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:6px}.cerlinks .cerskip{margin:0!important}
+
+/* iconos propios */
+.ico{display:block;image-rendering:pixelated}
+.hud i{display:block}.hud i .ico{width:16px;height:16px}
+.pad button i{display:flex;justify-content:center;margin-bottom:2px}
+.pad button i .ico{width:24px;height:24px;filter:drop-shadow(0 2px 0 #0006)}
+.spd button i{display:flex;justify-content:center;align-items:center}
+.spd button[data-spd="0"]{font-size:inherit!important}
+.flash{animation:flashb .7s}@keyframes flashb{0%{box-shadow:0 0 0 0 #ffd23f}40%{box-shadow:0 0 0 6px #ffd23f88;transform:scale(1.04)}100%{box-shadow:0 0 0 12px #ffd23f00}}
+.wants{border-color:#ffd23f66!important;background:#ffd23f12!important}.wants p{margin:4px 0;font-size:14px}.wants>b{color:var(--acc)}

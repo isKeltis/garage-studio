@@ -1,6 +1,6 @@
 // Insert Coin · service worker: funciona sin conexión y se actualiza solo
-const V='ic-v29';
-const CORE=['./','index.html','style.css','data.js','sprites.js','room.js','game.js','manifest.webmanifest',
+const V='ic-v30';
+const CORE=['./','index.html','style.css','data.js','sprites.js','room.js','icons.js','game.js','manifest.webmanifest',
  'img/g13.webp','img/logo.webp','img/key.webp','img/room0.webp','img/room1.webp','img/room2.webp','img/room3.webp',
  'img/desk0.webp','img/desk1.webp','img/desk2.webp','img/desk3.webp','img/chair0.webp','img/chair1.webp',
  'img/icon-192-v2.png','img/icon-512-v2.png','img/apple-touch-icon-v2.png','img/favicon-v2.png',

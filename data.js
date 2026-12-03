@@ -507,3 +507,12 @@ ACH.push(
  {id:'bill',n:'Imperio',d:'Junta mil millones en caja.',f:S=>S.money>=1e9});
 Object.assign(ACH_ICON,{vet30:'🎖️',vet50:'👑',eng6:'🚀',vrg:'🥽',holo:'✨',hyb:'🧬',multi5:'🌐',gotys5:'🏆',bill:'💎'});
 ENG_TOOLS.push({id:'cloud',n:'Compilación en la nube',d:'Tus juegos tardan 8% menos.'},{id:'aiqa',n:'Pruebas con IA',d:'15% menos bugs.'},{id:'loc',n:'Localización automática',d:'+8% de ventas en todo el mundo.'},{id:'aiart',n:'Asistente creativo',d:'+5% a Gráficos y Creatividad.'});
+// v3.9 · expansiones más personalizadas
+DLC_T.push(
+ {id:'region',n:'Nueva región',d:'Un mapa enorme por explorar, con su propia historia.',a:'cre',g:['RPG','Aventura','Survival','Sandbox','MMO','Acción']},
+ {id:'boss',n:'Jefes y desafíos',d:'Para los que ya terminaron todo y quieren sufrir.',a:'div',g:['Soulslike','Metroidvania','Acción','Lucha','Roguelike','Shooter']},
+ {id:'mode',n:'Modo nuevo',d:'Otra forma de jugar el mismo juego.',a:'div',g:['Estrategia','Simulación','Deportes','Carreras','Ritmo','Puzzle']},
+ {id:'cosm',n:'Pack cosmético',d:'Trajes y skins. Barato y rápido: a la crítica no le importa, a los fans de un juego popular sí.',a:'gra',g:[]});
+DLC_T.forEach(t=>{if(t.id==='story')t.g.push('Soulslike','MMO');if(t.id==='lvl')t.g.push('Sandbox','Survival');if(t.id==='mp')t.g.push('MMO');if(t.id==='char')t.g.push('Battle Royale','MMO')});
+const DLC_F=[{n:'Mucho contenido',d:'Más cosas que hacer: vende mejor, pero la crítica nota menos pulido.',q:-.3,m:1.15,c:.1,w:1},{n:'Equilibrado',d:'Ni tanto que queme al santo, ni tan poco que no lo alumbre.',q:0,m:1,c:0,w:0},{n:'Pulido al máximo',d:'Menos cosas pero perfectas: la crítica lo agradece. Tarda 2 semanas más.',q:.6,m:.9,c:.15,w:2}];
+const DLC_P=[{n:'Barata',x:.6,u:1.35,q:.3,d:'Se vende como pan caliente y nadie se queja del precio.'},{n:'Normal',x:1,u:1,q:0,d:'El precio que todos esperan.'},{n:'Premium',x:1.6,u:.7,q:-.4,d:'Deja más por copia, pero la crítica exige que valga cada peso.'}];
