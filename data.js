@@ -426,10 +426,10 @@ const MULTI=[
  {id:'g2',k:'g',v:2,n:'Géneros híbridos',d:'Mezcla 2 géneros en un juego, como carreras + acción.',rp:60,yr:2},
  {id:'t2',k:'t',v:2,n:'Temas cruzados',d:'Combina 2 temas en el mismo juego, como piratas + zombis.',rp:50,yr:2},
  {id:'g3',k:'g',v:3,n:'Superproducción triple',d:'Los juegos AAA pueden mezclar hasta 3 géneros.',rp:160,yr:7},
- {id:'p2',k:'p',v:2,n:'Port a 2 plataformas',d:'Lanza el mismo juego en 2 plataformas.',rp:40,yr:2},
- {id:'p3',k:'p',v:3,n:'Port a 3 plataformas',d:'Hasta 3 plataformas por juego.',rp:90,yr:4},
- {id:'p4',k:'p',v:4,n:'Port a 4 plataformas',d:'Hasta 4 plataformas por juego.',rp:150,yr:7},
- {id:'p5',k:'p',v:5,n:'Lanzamiento global',d:'Hasta 5 plataformas por juego.',rp:220,yr:10}];
+ {id:'p2',k:'p',v:2,n:'Port a 2 plataformas',d:'Lanza el mismo juego en 2 plataformas (Mediano en adelante).',rp:60,yr:3},
+ {id:'p3',k:'p',v:3,n:'Port a 3 plataformas',d:'Hasta 3 plataformas en juegos Grandes o AAA.',rp:120,yr:6},
+ {id:'p4',k:'p',v:4,n:'Port a 4 plataformas',d:'Hasta 4 plataformas en juegos AAA.',rp:200,yr:9},
+ {id:'p5',k:'p',v:5,n:'Lanzamiento global',d:'Hasta 5 plataformas en juegos AAA.',rp:300,yr:12}];
 // compatibilidad entre géneros: 1 = combinación natural, -1 = chocan; lo demás es neutral
 const GG={};
 [['Carreras','Acción'],['Acción','Aventura'],['RPG','Acción'],['RPG','Estrategia'],['RPG','Aventura'],['Shooter','RPG'],['Shooter','Survival'],['Shooter','Acción'],['Survival','Aventura'],['Survival','Simulación'],['Survival','Terror'],['Plataformas','Puzzle'],['Plataformas','Aventura'],['Metroidvania','RPG'],['Metroidvania','Acción'],['Terror','Aventura'],['Terror','Shooter'],['Terror','Puzzle'],['Deportes','Simulación'],['Deportes','Party'],['Deportes','Carreras'],['Party','Ritmo'],['Party','Carreras'],['Ritmo','Aventura'],['Estrategia','Simulación'],['Simulación','RPG'],['Novela visual','Aventura'],['Novela visual','Puzzle'],['Novela visual','Terror'],['Novela visual','RPG'],['Lucha','Acción'],['Lucha','Deportes'],['Lucha','RPG'],['Battle Royale','Shooter'],['Battle Royale','Survival'],['Puzzle','Aventura'],['Carreras','Simulación'],['Plataformas','Acción']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=1);

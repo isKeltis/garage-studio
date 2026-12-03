@@ -379,3 +379,5 @@ select.inp{appearance:auto}
 .hud i{grid-row:1!important;font-size:13px!important}
 .hud span{grid-column:1/3;font-size:16px!important;overflow:visible!important;text-overflow:clip!important}
 .spd button[data-spd="0"]{font-size:22px!important;line-height:1}
+.cerskip{position:static!important;display:block;margin:10px auto 0;background:none!important;border:0!important;color:var(--mut)!important;font:700 14px Nunito!important;text-decoration:underline;text-underline-offset:3px;padding:6px 12px!important}
+.cerprog{text-align:center;font:400 10px "Silkscreen";letter-spacing:1px;color:#ffffff66;margin:6px 0 0}
