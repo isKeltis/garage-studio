@@ -392,3 +392,7 @@ select.inp{appearance:auto}
 .spd button[data-spd="0"]{font-size:inherit!important}
 .flash{animation:flashb .7s}@keyframes flashb{0%{box-shadow:0 0 0 0 #ffd23f}40%{box-shadow:0 0 0 6px #ffd23f88;transform:scale(1.04)}100%{box-shadow:0 0 0 12px #ffd23f00}}
 .wants{border-color:#ffd23f66!important;background:#ffd23f12!important}.wants p{margin:4px 0;font-size:14px}.wants>b{color:var(--acc)}
+/* títulos de portada que se ajustan al ancho */
+.cover{container-type:inline-size}
+.cover .ct,.cover.cv1 .ct,.cover.big .ct,.hof .cover .ct{font-size:var(--fs,13cqw)!important;overflow-wrap:normal!important;word-break:normal;hyphens:none;padding-left:5cqw;padding-right:5cqw}
+.cover.cv1 .ct{font-size:calc(var(--fs,13cqw)*1.08)!important}
