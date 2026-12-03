@@ -30,7 +30,7 @@
   <img src="img/logo.webp" alt="Insert Coin: Game Studio Tycoon" class="logo">
   <button class="press" id="press" hidden>TOCA PARA EMPEZAR</button>
   <nav class="tmenu" id="tmenu"></nav>
-  <footer class="tfoot"><img src="img/g13.webp" alt="G13 Interactive"><span>© G13 Interactive · v3.6.1</span></footer>
+  <footer class="tfoot"><img src="img/g13.webp" alt="G13 Interactive"><span>© G13 Interactive · v3.7</span></footer>
 </section>
 
 <!-- Juego -->
@@ -38,26 +38,26 @@
   <header class="top">
     <div class="who"><b id="hName">Estudio</b><span id="hDate">Año 1 · Mes 1 · Sem 1</span></div>
     <div class="spd" role="group" aria-label="Velocidad">
-      <button data-spd="0" aria-label="Pausa">II</button><button data-spd="1" aria-label="Normal">&gt;</button><button data-spd="2" aria-label="Rápido">&gt;&gt;</button><button data-spd="3" aria-label="Muy rápido">&gt;&gt;&gt;</button><button data-open="menu" aria-label="Menú">≡</button>
+      <button data-spd="0" aria-label="Pausa">⏸</button><button data-spd="1" aria-label="Normal">1×</button><button data-spd="2" aria-label="Rápido">2×</button><button data-spd="3" aria-label="Muy rápido">3×</button><button data-open="menu" class="mnu" aria-label="Menú">⚙️</button>
     </div>
   </header>
   <div class="cal" id="cal"><span id="calTxt"></span><span class="pips" id="calPips"></span><span class="yr" id="calYear" aria-hidden="true"></span><div class="tbar"><i id="tfill"></i></div></div>
   <div class="hud">
-    <div><small>Dinero</small><span id="hMoney">$0</span></div>
-    <div><small>Fans</small><span id="hFans">0</span></div>
-    <div><small>Ideas</small><span id="hRp">0</span></div>
-    <button data-open="ach" class="hudb"><small>Logros</small><span id="hTro">0</span></button>
+    <div><i>💰</i><small>Dinero</small><span id="hMoney">$0</span></div>
+    <div><i>❤️</i><small>Fans</small><span id="hFans">0</span></div>
+    <button data-open="res" class="hudb"><i>💡</i><small>Ideas</small><span id="hRp">0</span></button>
+    <button data-open="ach" class="hudb"><i>🏆</i><small>Premios</small><span id="hTro">0</span></button>
   </div>
   <div class="scene" id="scene"><div class="cam" id="cam"><canvas id="cv" width="1400" height="1050"></canvas><div id="bubs"></div></div><button class="decdone" data-act="decdone">✔ Listo</button><button class="decflip" data-act="decflip">↔ Girar</button><div class="zoom"><button data-zm="1" aria-label="Acercar">+</button><button data-zm="-1" aria-label="Alejar">−</button></div></div>
   <div class="tick" id="tick"></div>
   <div class="stat" id="stat"></div>
   <nav class="pad">
-    <button data-open="new"><i>+</i>Juego</button>
-    <button data-open="team" id="bTeam"><i>EQ</i>Equipo</button>
-    <button data-open="mkt"><i>$</i>Mercado</button>
-    <button data-open="res"><i>ID</i>Ideas</button>
-    <button data-open="cat"><i>CT</i>Catálogo</button>
-    <button data-open="off"><i>ST</i>Estudio</button>
+    <button data-open="new"><i>🎮</i>Juego</button>
+    <button data-open="team" id="bTeam"><i>👥</i>Equipo</button>
+    <button data-open="mkt"><i>📈</i>Mercado</button>
+    <button data-open="res"><i>💡</i>Ideas</button>
+    <button data-open="cat"><i>📚</i>Juegos</button>
+    <button data-open="off"><i>🏢</i>Estudio</button>
   </nav>
 </section>
 

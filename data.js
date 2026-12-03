@@ -421,3 +421,16 @@ Object.assign(CB,{'Deportes|Básquetbol':3,'Party|Básquetbol':2,'Simulación|B�
 'Estrategia|Insectos':2,'Plataformas|Insectos':2,'Simulación|Insectos':3,'Survival|Insectos':2,'Aventura|Insectos':2,
 'Deportes|Fútbol':3,'Party|Fútbol':2,'Simulación|Fútbol':2,'Shooter|Ciudad':2,'Battle Royale|Ciudad':2,'Battle Royale|Postapocalíptico':3,'Battle Royale|Espacio':2,'Battle Royale|Medieval':1,'Metroidvania|Medieval':3,'Metroidvania|Espacio':3,'Survival|Zombis':3,'Shooter|Zombis':3,'Shooter|Espacio':3,'Party|Mascotas':3,'Novela visual|Romance':3,'Novela visual|Detectives':3,'Novela visual|Escuela':3});
 Object.assign(COVERS,{'Espías':23,'Postapocalíptico':24,'Granja':25,'Océano':26,'Kaijus':27,'Brujas':28,'Mafia':29,'Viajes en el tiempo':30,'Básquetbol':31,'Insectos':32});
+// v3.7 · proyectos ambiciosos: géneros híbridos, temas cruzados y multiplataforma
+const MULTI=[
+ {id:'g2',k:'g',v:2,n:'Géneros híbridos',d:'Mezcla 2 géneros en un juego, como carreras + acción.',rp:60,yr:2},
+ {id:'t2',k:'t',v:2,n:'Temas cruzados',d:'Combina 2 temas en el mismo juego, como piratas + zombis.',rp:50,yr:2},
+ {id:'g3',k:'g',v:3,n:'Superproducción triple',d:'Los juegos AAA pueden mezclar hasta 3 géneros.',rp:160,yr:7},
+ {id:'p2',k:'p',v:2,n:'Port a 2 plataformas',d:'Lanza el mismo juego en 2 plataformas.',rp:40,yr:2},
+ {id:'p3',k:'p',v:3,n:'Port a 3 plataformas',d:'Hasta 3 plataformas por juego.',rp:90,yr:4},
+ {id:'p4',k:'p',v:4,n:'Port a 4 plataformas',d:'Hasta 4 plataformas por juego.',rp:150,yr:7},
+ {id:'p5',k:'p',v:5,n:'Lanzamiento global',d:'Hasta 5 plataformas por juego.',rp:220,yr:10}];
+// compatibilidad entre géneros: 1 = combinación natural, -1 = chocan; lo demás es neutral
+const GG={};
+[['Carreras','Acción'],['Acción','Aventura'],['RPG','Acción'],['RPG','Estrategia'],['RPG','Aventura'],['Shooter','RPG'],['Shooter','Survival'],['Shooter','Acción'],['Survival','Aventura'],['Survival','Simulación'],['Survival','Terror'],['Plataformas','Puzzle'],['Plataformas','Aventura'],['Metroidvania','RPG'],['Metroidvania','Acción'],['Terror','Aventura'],['Terror','Shooter'],['Terror','Puzzle'],['Deportes','Simulación'],['Deportes','Party'],['Deportes','Carreras'],['Party','Ritmo'],['Party','Carreras'],['Ritmo','Aventura'],['Estrategia','Simulación'],['Simulación','RPG'],['Novela visual','Aventura'],['Novela visual','Puzzle'],['Novela visual','Terror'],['Novela visual','RPG'],['Lucha','Acción'],['Lucha','Deportes'],['Lucha','RPG'],['Battle Royale','Shooter'],['Battle Royale','Survival'],['Puzzle','Aventura'],['Carreras','Simulación'],['Plataformas','Acción']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=1);
+[['Deportes','Terror'],['Party','Terror'],['Novela visual','Shooter'],['Puzzle','Battle Royale'],['Carreras','Novela visual'],['Estrategia','Plataformas'],['Ritmo','Estrategia'],['Battle Royale','Novela visual'],['Ritmo','Terror'],['Lucha','Novela visual'],['Deportes','Novela visual'],['Party','Survival'],['Ritmo','Shooter'],['Carreras','Puzzle'],['Estrategia','Lucha']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=-1);
