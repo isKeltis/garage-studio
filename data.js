@@ -434,3 +434,76 @@ const MULTI=[
 const GG={};
 [['Carreras','Acción'],['Acción','Aventura'],['RPG','Acción'],['RPG','Estrategia'],['RPG','Aventura'],['Shooter','RPG'],['Shooter','Survival'],['Shooter','Acción'],['Survival','Aventura'],['Survival','Simulación'],['Survival','Terror'],['Plataformas','Puzzle'],['Plataformas','Aventura'],['Metroidvania','RPG'],['Metroidvania','Acción'],['Terror','Aventura'],['Terror','Shooter'],['Terror','Puzzle'],['Deportes','Simulación'],['Deportes','Party'],['Deportes','Carreras'],['Party','Ritmo'],['Party','Carreras'],['Ritmo','Aventura'],['Estrategia','Simulación'],['Simulación','RPG'],['Novela visual','Aventura'],['Novela visual','Puzzle'],['Novela visual','Terror'],['Novela visual','RPG'],['Lucha','Acción'],['Lucha','Deportes'],['Lucha','RPG'],['Battle Royale','Shooter'],['Battle Royale','Survival'],['Puzzle','Aventura'],['Carreras','Simulación'],['Plataformas','Acción']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=1);
 [['Deportes','Terror'],['Party','Terror'],['Novela visual','Shooter'],['Puzzle','Battle Royale'],['Carreras','Novela visual'],['Estrategia','Plataformas'],['Ritmo','Estrategia'],['Battle Royale','Novela visual'],['Ritmo','Terror'],['Lucha','Novela visual'],['Deportes','Novela visual'],['Party','Survival'],['Ritmo','Shooter'],['Carreras','Puzzle'],['Estrategia','Lucha']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=-1);
+// ===== v3.8 · más vida en el juego tardío =====
+// consolas de las siguientes generaciones (las viejas se retiran)
+(()=>{const end={'Ninvento Swich':34,'Steam Mazo':38,'PlayStación 5':41,'Xcaja Series':37};PLATS.forEach(p=>{if(end[p.n])p.to=end[p.n]})})();
+PLATS.push(
+ {n:'Metaverso Quest',from:29,to:40,lic:350000,peak:1.6,fav:['Ritmo','Shooter','Simulación']},
+ {n:'Nubestream',from:30,to:99,lic:250000,peak:2.6,fav:['Estrategia','Simulación','Shooter']},
+ {n:'Ninvento Swich 2',from:31,to:46,lic:600000,peak:4.4,fav:['Plataformas','Party','Aventura']},
+ {n:'Xcaja Nexus',from:33,to:45,lic:700000,peak:3.4,fav:['Shooter','Carreras','Estrategia']},
+ {n:'PlayStación 6',from:34,to:52,lic:900000,peak:4.8,fav:['Acción','Aventura','RPG']},
+ {n:'Steam Mazo 2',from:36,to:99,lic:300000,peak:2.6,fav:['RPG','Estrategia','Soulslike']},
+ {n:'Gafas Holo',from:40,to:99,lic:800000,peak:2.4,fav:['Simulación','Aventura','Puzzle']},
+ {n:'Ninvento Swich 3',from:44,to:99,lic:900000,peak:4.6,fav:['Plataformas','Party','RPG']},
+ {n:'PlayStación 7',from:48,to:99,lic:1400000,peak:5.2,fav:['Acción','Aventura','Shooter']},
+ {n:'Xcaja Infinity',from:46,to:99,lic:1200000,peak:3.6,fav:['Shooter','Carreras','Sandbox']});
+// gráficos del futuro
+GFX.push({id:'vr',n:'Realidad virtual',tech:7,yr:28,rp:320,c:1.4,w:5},{id:'neu',n:'Render neuronal',tech:9,yr:36,rp:480,c:1.8,w:6},{id:'holo',n:'Holográfico',tech:11,yr:45,rp:700,c:2.3,w:7});
+// funciones tardías
+FEAT.push(
+ {id:'cross',n:'Juego cruzado entre consolas',a:'gpl',tech:1,yr:27,rp:220,c:.3,w:1,g:['Shooter','Deportes','Battle Royale']},
+ {id:'proc',n:'Mundos procedurales',a:'wld',tech:2,yr:28,rp:260,c:.45,w:2,g:['Survival','Sandbox','Roguelike']},
+ {id:'npcia',n:'NPCs con IA generativa',a:'ai',tech:3,yr:30,rp:340,c:.55,w:2,g:['RPG','Aventura','Simulación']},
+ {id:'mods',n:'Editor de mods oficial',a:'lvl',tech:1,yr:31,rp:240,c:.3,w:2,g:['Sandbox','Estrategia','Simulación']},
+ {id:'hapt',n:'Háptica total',a:'snd',tech:2,yr:32,rp:280,c:.35,w:1,g:['Carreras','Terror','Shooter']},
+ {id:'voxia',n:'Voces generadas al vuelo',a:'dia',tech:2,yr:34,rp:300,c:.35,w:1,g:['RPG','Novela visual','Aventura']},
+ {id:'cityl',n:'Ciudades vivas',a:'wld',tech:3,yr:37,rp:420,c:.7,w:3,g:['Acción','Simulación','MMO']},
+ {id:'story',n:'Historia que se reescribe',a:'sto',tech:3,yr:40,rp:480,c:.7,w:3,g:['RPG','Novela visual','Aventura']},
+ {id:'photo',n:'Fotorrealismo en tiempo real',a:'gfx',tech:4,yr:43,rp:560,c:.9,w:2,g:['Carreras','Deportes','Terror']},
+ {id:'brain',n:'Control mental',a:'eng',tech:5,yr:50,rp:800,c:1.1,w:3,g:['Ritmo','Puzzle','Shooter']});
+// motor: más versiones
+ENGINE.push({n:'Motor propio v4',rp:520,c:25000000,yr:24,d:'+32% a todo y 40% menos bugs'},{n:'Motor propio v5',rp:820,c:80000000,yr:33,d:'+40% a todo y 50% menos bugs'},{n:'Motor propio v6',rp:1200,c:200000000,yr:42,d:'+48% a todo y 60% menos bugs'});
+// géneros y temas que solo existen en el futuro
+const LATE={'MMO':18,'Sandbox':22,'Soulslike':26,'Inteligencia artificial':25,'Multiverso':28,'Colonia en Marte':30,'Mundo onírico':32,'Clima extremo':35};
+[['MMO',120,[1.1,1.1,1,.9]],['Sandbox',110,[1.5,1.1,.9,.8]],['Soulslike',120,[1.4,1,1.2,1]]].forEach(g=>GENRES.push(g));
+Object.assign(AREA_W,{'MMO':[.9,1,.6,.5,.8,.9,1,.7,.7],'Sandbox':[1,1,.2,.2,.6,.6,1,.6,.5],'Soulslike':[.9,1,.5,.3,1,1,.8,.8,.8]});
+Object.assign(GOTY_P,{'MMO':.92,'Sandbox':1,'Soulslike':1.1});
+Object.assign(GENRE_COL,{'MMO':'#16a085','Sandbox':'#8bc34a','Soulslike':'#7f5539'});
+[['Inteligencia artificial',90],['Multiverso',100],['Colonia en Marte',100],['Mundo onírico',110],['Clima extremo',110]].forEach(t=>THEMES.push(t));
+Object.assign(COVERS,{'Inteligencia artificial':33,'Multiverso':34,'Colonia en Marte':35,'Mundo onírico':36,'Clima extremo':37});
+Object.assign(TSTYLE,{'Inteligencia artificial':['Orbitron','#7ff6ff'],'Multiverso':['Audiowide','#ff9bf5'],'Colonia en Marte':['Russo One','#ffb48a'],'Mundo onírico':['Luckiest Guy','#d9c2ff'],'Clima extremo':['Black Ops One','#bfe8ff']});
+Object.assign(NAMEW,{'Inteligencia artificial':['Neural','Sinapsis','Synth','Core','Mente','Prompt'],'Multiverso':['Rift','Nexus','Variante','Paralelo','Prisma','Omni'],'Colonia en Marte':['Ares','Rojo','Olympus','Colonia','Dust','Frontier'],'Mundo onírico':['Sueño','Lucid','Somnia','Eco','Nube','Dormir'],'Clima extremo':['Tormenta','Glaciar','Cyclone','Zero','Ártico','Sequía']});
+Object.assign(CB,{'MMO|Fantasía':3,'MMO|Espacio':3,'MMO|Medieval':3,'Sandbox|Granja':3,'Sandbox|Espacio':2,'Sandbox|Ciudad':3,'Soulslike|Medieval':3,'Soulslike|Fantasía':3,'Soulslike|Samuráis':3,'Soulslike|Brujas':2,
+ 'Shooter|Inteligencia artificial':3,'Aventura|Inteligencia artificial':3,'Novela visual|Inteligencia artificial':3,'Estrategia|Inteligencia artificial':2,'Deportes|Inteligencia artificial':0,
+ 'Aventura|Multiverso':3,'Acción|Multiverso':3,'RPG|Multiverso':3,'Puzzle|Multiverso':2,'Simulación|Colonia en Marte':3,'Survival|Colonia en Marte':3,'Estrategia|Colonia en Marte':3,'Sandbox|Colonia en Marte':3,
+ 'Plataformas|Mundo onírico':3,'Puzzle|Mundo onírico':3,'Aventura|Mundo onírico':3,'Terror|Mundo onírico':3,'Survival|Clima extremo':3,'Simulación|Clima extremo':3,'Estrategia|Clima extremo':2,'Party|Clima extremo':0});
+[['MMO','RPG'],['MMO','Estrategia'],['Sandbox','Survival'],['Sandbox','Simulación'],['Sandbox','Aventura'],['Soulslike','RPG'],['Soulslike','Acción'],['Soulslike','Metroidvania']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=1);
+[['MMO','Novela visual'],['Soulslike','Party'],['Soulslike','Novela visual'],['Sandbox','Ritmo']].forEach(([a,b])=>GG[[a,b].sort().join('|')]=-1);
+// eras de la industria: avisos que marcan el paso del tiempo y lo que llega
+const ERAS=[
+ {y:18,i:'🌐',t:'La era de los mundos en línea',d:'Los MMO llegan para quedarse: miles de jugadores en el mismo mundo. Ya puedes investigar el género MMO.'},
+ {y:22,i:'🧱',t:'La fiebre de los mundos abiertos',d:'Los jugadores quieren construir a su manera. Llega el género Sandbox.'},
+ {y:25,i:'🤖',t:'La IA llega a los videojuegos',d:'Los juegos sobre inteligencia artificial están de moda. Nuevo tema disponible.'},
+ {y:26,i:'⚔️',t:'Morir y volver a intentar',d:'Los juegos durísimos se vuelven culto. Llega el género Soulslike.'},
+ {y:27,i:'🎮',t:'Todas las consolas, un mismo juego',d:'El juego cruzado entre consolas ya es posible. Investígalo en Ideas.'},
+ {y:28,i:'🥽',t:'Llega la realidad virtual',d:'Los cascos VR invaden las casas. Investiga gráficos de realidad virtual. También llega el tema Multiverso.'},
+ {y:30,i:'☁️',t:'La era de la nube',d:'Nubestream permite jugar sin consola. Los NPCs con IA generativa ya son posibles. Llega el tema Colonia en Marte.'},
+ {y:33,i:'⚙️',t:'Motores de nueva generación',d:'Ya puedes diseñar la versión 5 de tu motor.'},
+ {y:34,i:'🎌',t:'Nueva guerra de consolas',d:'PlayStación 6 contra Xcaja Nexus contra Ninvento Swich 2. ¿De qué lado estás?'},
+ {y:36,i:'🧠',t:'Render neuronal',d:'Las imágenes ya las sueña una red neuronal. Investiga el nuevo nivel de gráficos.'},
+ {y:40,i:'🛸',t:'El futuro ya llegó',d:'Llegan las Gafas Holo. Los juegos con historias que se reescriben están en el horizonte.'},
+ {y:45,i:'✨',t:'La era holográfica',d:'Los gráficos holográficos ya se pueden investigar.'},
+ {y:50,i:'🧠',t:'Jugar con la mente',d:'La interfaz cerebral es real. Última frontera tecnológica.'}];
+ACH.push(
+ {id:'vet30',n:'Veterano',d:'Llega al año 30 con tu estudio.',f:S=>S.w>=29*48},
+ {id:'vet50',n:'Leyenda viviente',d:'Llega al año 50 con tu estudio.',f:S=>S.w>=49*48},
+ {id:'eng6',n:'Ingeniería del futuro',d:'Termina la versión 6 de tu motor.',f:S=>S.engine>=6},
+ {id:'vrg',n:'Inmersión total',d:'Lanza un juego con gráficos de realidad virtual o mejores.',f:S=>S.games.some(g=>['vr','neu','holo'].includes(g.gfx))},
+ {id:'holo',n:'Holograma',d:'Lanza un juego holográfico.',f:S=>S.games.some(g=>g.gfx==='holo')},
+ {id:'hyb',n:'Mezcla perfecta',d:'Lanza un juego híbrido de 30/40 o más.',f:S=>S.games.some(g=>(g.g2||[]).length&&g.total>=30)},
+ {id:'multi5',n:'Lanzamiento mundial',d:'Lanza un juego en 5 plataformas.',f:S=>S.games.some(g=>(g.p2||[]).length>=4)},
+ {id:'gotys5',n:'Coleccionista de GOTYs',d:'Gana 5 veces el Juego del Año.',f:S=>S.trophies.filter(t=>t.cat==='Juego del Año').length>=5},
+ {id:'bill',n:'Imperio',d:'Junta mil millones en caja.',f:S=>S.money>=1e9});
+Object.assign(ACH_ICON,{vet30:'🎖️',vet50:'👑',eng6:'🚀',vrg:'🥽',holo:'✨',hyb:'🧬',multi5:'🌐',gotys5:'🏆',bill:'💎'});
+ENG_TOOLS.push({id:'cloud',n:'Compilación en la nube',d:'Tus juegos tardan 8% menos.'},{id:'aiqa',n:'Pruebas con IA',d:'15% menos bugs.'},{id:'loc',n:'Localización automática',d:'+8% de ventas en todo el mundo.'},{id:'aiart',n:'Asistente creativo',d:'+5% a Gráficos y Creatividad.'});

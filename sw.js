@@ -1,5 +1,5 @@
 // Insert Coin · service worker: funciona sin conexión y se actualiza solo
-const V='ic-v28';
+const V='ic-v29';
 const CORE=['./','index.html','style.css','data.js','sprites.js','room.js','game.js','manifest.webmanifest',
  'img/g13.webp','img/logo.webp','img/key.webp','img/room0.webp','img/room1.webp','img/room2.webp','img/room3.webp',
  'img/desk0.webp','img/desk1.webp','img/desk2.webp','img/desk3.webp','img/chair0.webp','img/chair1.webp',
