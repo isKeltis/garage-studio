@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Insert Coin: Game Studio Tycoon · un juego de G13 Interactive</title>
+<meta name="description" content="Arma tu estudio de videojuegos desde un garage. Crea juegos, contrata a tu equipo, gana premios y compite contra 31 estudios rivales. Gratis, en el navegador de tu celular.">
+<meta name="theme-color" content="#0d1130">
+<link rel="canonical" href="https://iskeltis.github.io/garage-studio/info/">
+<link rel="icon" type="image/png" href="../img/favicon-v2.png">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon-v2.png">
+<!-- Vista previa al compartir el link (WhatsApp, X, Facebook, Discord…) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="G13 Interactive">
+<meta property="og:locale" content="es_MX">
+<meta property="og:title" content="Insert Coin: Game Studio Tycoon">
+<meta property="og:description" content="Arma tu estudio de videojuegos desde un garage. Gratis en tu celular.">
+<meta property="og:url" content="https://iskeltis.github.io/garage-studio/info/">
+<meta property="og:image" content="https://iskeltis.github.io/garage-studio/info/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Insert Coin junto a dos pantallas del juego en un celular">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Insert Coin: Game Studio Tycoon">
+<meta name="twitter:description" content="Arma tu estudio de videojuegos desde un garage. Gratis en tu celular.">
+<meta name="twitter:image" content="https://iskeltis.github.io/garage-studio/info/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Pixelify+Sans:wght@600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1130;--pan:#171c44;--pan2:#20275a;--line:#323b7a;--ink:#f3f0ff;--mut:#c9c6ee;--acc:#ffd23f;--cor:#ff5a4e;--tea:#2fd4c4;
+ /* identidad G13 */--g13m:#9F09FE;--g13n:#FF6E01;--g13c:#FEF7EF;--g13f:#0C0C16}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.5 "Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{width:min(100% - 36px,980px);margin-inline:auto}
+
+/* portada */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:max(28px,env(safe-area-inset-top)) 18px 40px;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-2;background:#0d1130 url(../img/tbg1.webp) center 35%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0d113000 30%,#0d1130b3 62%,#0d1130 92%)}
+.logo{width:auto;max-width:min(86vw,540px);max-height:42svh;margin:auto 0 8px;filter:drop-shadow(0 8px 24px #0008);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.tag{font:700 clamp(19px,4.6vw,24px)/1.3 "Nunito",system-ui,sans-serif;margin:6px 0 22px;max-width:30ch;text-wrap:balance}
+.play{display:inline-flex;align-items:center;gap:12px;background:var(--acc);color:#1b1030;text-decoration:none;font:700 clamp(22px,6vw,28px) "Pixelify Sans",sans-serif;letter-spacing:1px;padding:18px 38px;border-radius:18px;box-shadow:0 6px 0 #c98a00,0 14px 30px #ffd23f40;transition:transform .12s,box-shadow .12s}
+.play:hover{transform:translateY(-2px)}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #c98a00}
+.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffb020 60%,#c98a00);box-shadow:inset 0 0 0 3px #c98a00}
+.sub{margin:16px 0 0;color:var(--mut);font-size:15px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;padding:0;list-style:none}
+.badges li{font:400 12px "Silkscreen";letter-spacing:1px;background:#171c44cc;border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+
+/* secciones */
+section{padding:56px 0}
+h2{font:700 clamp(24px,6vw,32px) "Pixelify Sans",sans-serif;color:var(--acc);margin:0 0 18px;text-align:center}
+.lead{text-align:center;color:var(--mut);max-width:46ch;margin:0 auto 28px}
+
+.feats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));padding:0;margin:0;list-style:none}
+.feats li{background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.feats b{display:block;font:700 18px "Pixelify Sans",sans-serif;color:var(--ink);margin-bottom:2px}
+.feats span{color:var(--mut);font-size:15px}
+.feats i{font-style:normal;font-size:26px;line-height:1}
+
+/* capturas */
+.shots{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 18px 18px;margin:0 -18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.shots figure{flex:0 0 min(64vw,250px);margin:0;scroll-snap-align:center}
+.shots img{width:100%;aspect-ratio:5/9;object-fit:cover;border-radius:22px;border:6px solid #12142a;outline:2px solid var(--line);box-shadow:0 14px 30px #0007}
+.shots figcaption{text-align:center;color:var(--mut);font-size:14px;margin-top:10px}
+@media (min-width:900px){.shots{justify-content:center;overflow:visible;margin:0;padding-inline:0}.shots figure{flex-basis:200px}}
+
+/* instalar */
+.steps{counter-reset:s;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 62px;position:relative;color:var(--mut)}
+.steps li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:10px;background:var(--acc);color:#1b1030;font:700 18px/32px "Pixelify Sans";text-align:center}
+.steps b{color:var(--ink)}
+.again{text-align:center;margin-top:34px}
+
+/* créditos G13 */
+footer{background:var(--g13f);border-top:3px solid var(--g13m);padding:34px 18px max(34px,env(safe-area-inset-bottom));text-align:center;color:var(--g13c)}
+.g13{display:inline-flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none}
+.g13 img{width:84px;height:84px}
+.g13 small{font:400 13px "Silkscreen";letter-spacing:2px;color:#b9b2c9}
+.g13 strong{font:700 22px "Pixelify Sans";color:var(--g13c)}
+.g13 strong em{font-style:normal;color:var(--g13n)}
+.fine{margin:18px auto 0;max-width:52ch;font-size:13px;color:#8d87a3}
+
+@media (prefers-reduced-motion:reduce){.logo{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <img class="logo" src="../img/logo.webp" alt="Insert Coin: Game Studio Tycoon" width="1100" height="733">
+  <p class="tag">Arma tu estudio de videojuegos desde un garage y llévalo a lo más alto.</p>
+  <a class="play" href="../"><span class="coin" aria-hidden="true"></span>JUGAR GRATIS</a>
+  <p class="sub">Se juega en el navegador del celular. Sin descargas ni cuenta.</p>
+  <ul class="badges" aria-label="Datos del juego">
+    <li>Tycoon</li><li>Pixel art</li><li>Español</li><li>Funciona sin internet</li>
+  </ul>
+</header>
+
+<main>
+  <section class="wrap" aria-labelledby="t-que">
+    <h2 id="t-que">Tu garage, tu imperio</h2>
+    <p class="lead">Empiezas con una laptop y un sueño. Cada juego que lanzas te acerca a ser el estudio más grande del mundo, o a la quiebra.</p>
+    <ul class="feats">
+      <li><i aria-hidden="true">🎮</i><div><b>Crea juegos a tu manera</b><span>Combina género, tema, plataforma y gráficos. Cada mezcla es una apuesta: la crítica decide.</span></div></li>
+      <li><i aria-hidden="true">👥</i><div><b>Arma a tu equipo</b><span>Contrata, capacita y cuida la energía de tu gente. A veces llegan candidatos famosos.</span></div></li>
+      <li><i aria-hidden="true">💡</i><div><b>Investiga y crece</b><span>Desbloquea funciones, motores y juegos híbridos. Pasa del garage a la oficina y al gran estudio.</span></div></li>
+      <li><i aria-hidden="true">🏆</i><div><b>Gana premios</b><span>Compite contra 31 estudios rivales y pelea por el Juego del Año en la ceremonia.</span></div></li>
+      <li><i aria-hidden="true">📅</i><div><b>50 años de industria</b><span>Vive las eras de los videojuegos, con consolas nuevas que van saliendo con el tiempo.</span></div></li>
+      <li><i aria-hidden="true">📰</i><div><b>Imprevistos y decisiones</b><span>Demos para revistas, bugs de último minuto y mucho más mientras desarrollas.</span></div></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="t-cap">
+    <div class="wrap">
+      <h2 id="t-cap">Así se ve</h2>
+      <div class="shots" tabindex="0" aria-label="Capturas del juego, desliza para ver más">
+        <figure><img src="img/cap-titulo.webp" alt="Pantalla de título de Insert Coin" width="500" height="900" loading="lazy"><figcaption>Bienvenido al garage</figcaption></figure>
+        <figure><img src="img/cap-crear.webp" alt="Pantalla para crear un juego nuevo eligiendo género, tema y plataforma" width="500" height="900" loading="lazy"><figcaption>Diseña tu próximo juego</figcaption></figure>
+        <figure><img src="img/cap-desarrollo.webp" alt="La oficina isométrica con el desarrollo de un juego en curso" width="500" height="900" loading="lazy"><figcaption>Sigue el desarrollo</figcaption></figure>
+        <figure><img src="img/cap-imprevisto.webp" alt="Un imprevisto: una revista pide una demo exclusiva" width="500" height="900" loading="lazy"><figcaption>Toma decisiones</figcaption></figure>
+        <figure><img src="img/cap-lanzamiento.webp" alt="Lanzamiento de un juego con portada y reseñas de la crítica" width="500" height="900" loading="lazy"><figcaption>Lanza y espera la crítica</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="t-ins">
+    <h2 id="t-ins">Tenlo en tu pantalla de inicio</h2>
+    <p class="lead">Insert Coin se instala como una app y sigue funcionando aunque no tengas internet.</p>
+    <ol class="steps">
+      <li><b>Abre el juego</b> en el navegador de tu celular.</li>
+      <li><b>iPhone:</b> toca Compartir y luego “Agregar a inicio”.</li>
+      <li><b>Android:</b> abre el menú ⋮ y toca “Instalar app” o “Agregar a pantalla principal”.</li>
+    </ol>
+    <p class="again"><a class="play" href="../"><span class="coin" aria-hidden="true"></span>JUGAR GRATIS</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="g13">
+    <img src="../img/g13.webp" alt="" width="640" height="640" loading="lazy">
+    <small>un juego de</small>
+    <strong>G13 <em>Interactive</em></strong>
+  </div>
+  <p class="fine">© G13 Interactive. Portadas, muebles, logotipo y música generados con IA en Artlist. Personajes y oficinas dibujados con código.</p>
+</footer>
+
+</body>
+</html>
